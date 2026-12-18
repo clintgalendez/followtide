@@ -37,6 +37,9 @@ const configSchema = z
         return z.NEVER;
       }),
 
+    /** Signs unsubscribe links. Generate with `openssl rand -hex 32`; rotating it voids old links. */
+    UNSUBSCRIBE_SECRET: z.string().min(32, 'must be at least 32 characters'),
+
     SMTP_URL: z.url({ protocol: /^smtps?$/ }).default('smtp://localhost:1025'),
     EMAIL_FROM: z.string().min(3).default('Followtide <outreach@example.com>'),
 
