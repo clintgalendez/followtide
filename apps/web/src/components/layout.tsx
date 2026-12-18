@@ -40,6 +40,12 @@ export function Layout() {
         Skip to main content
       </a>
       <header className="site-header">
+        {import.meta.env.MODE === 'demo' && (
+          <p className="demo-banner">
+            <strong>Demo:</strong> this runs entirely in your browser with made-up data. Nothing is
+            really sent, and reloading the page starts over.
+          </p>
+        )}
         <div className="container header-inner">
           <Link to="/" className="brand">
             <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28">

@@ -702,3 +702,13 @@ code {
   color: #475569;
   background: #f1f5f9;
 }
+
+.demo-banner {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #f59e0b;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.9375rem;
+  text-align: center;
+}
