@@ -6,6 +6,10 @@ updates:
       interval: weekly
     labels: [dependencies]
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1 only; see docs/decisions/0003-technology-stack.md.
+      - dependency-name: typescript
+        versions: ['>= 6.1']
     groups:
       development:
         dependency-type: development
