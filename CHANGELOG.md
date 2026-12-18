@@ -29,3 +29,6 @@ All notable changes to this project are documented here. The format follows
   local development), per-channel rate limits, retries with exponential backoff only when the
   provider certainly did not accept the message, recovery of messages stuck mid-send, and
   graceful shutdown.
+- Opt-outs: signed one-click unsubscribe links and `List-Unsubscribe` headers on every email, a
+  STOP footer on every SMS, and signed Twilio webhooks for delivery status, STOP/START keywords
+  and replies. Any opt-out or reply stops the lead's sequences at once.
