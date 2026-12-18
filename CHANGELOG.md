@@ -43,6 +43,9 @@ All notable changes to this project are documented here. The format follows
   and previews for a sample lead; sequence list and detail with archiving; enrolment of selected
   leads with a summary of who was skipped and why; a message log; and an overview page. Backed by
   new `GET /api/messages` and `GET /api/stats` endpoints.
+- One-command stack: `docker compose up --build` (or `make up`) runs PostgreSQL, Mailpit, the API,
+  the worker and the web app behind nginx, as non-root users, with synthetic demo data that is
+  added only to an empty database.
 
 ### Fixed
 

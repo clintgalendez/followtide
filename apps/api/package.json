@@ -10,6 +10,7 @@
     "dev:worker": "node --watch --env-file-if-exists=../../.env src/worker.ts | pino-pretty",
     "worker": "node src/worker.ts",
     "migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
+    "seed": "node --env-file-if-exists=../../.env src/db/seed.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

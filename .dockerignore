@@ -1,0 +1,18 @@
+# Keep build contexts small and free of local state and secrets.
+**/node_modules
+**/dist
+**/coverage
+**/*.test.ts
+**/*.test.tsx
+apps/api/test
+apps/web/src/test
+.git
+.github
+.env
+.env.*
+!.env.example
+docs
+*.log
+playwright-report
+test-results
+e2e

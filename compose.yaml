@@ -1,4 +1,22 @@
+# The whole system with demo data: `docker compose up --build`, then open http://localhost:8080
+# (dashboard) and http://localhost:8025 (Mailpit, which catches every email).
+# For local development, start only the services: `docker compose up -d db mailpit`.
 name: followtide
+
+x-app-env: &app-env
+  LOG_LEVEL: info
+  DATABASE_URL: postgres://followtide:followtide@db:5432/followtide
+  PUBLIC_BASE_URL: http://localhost:8080
+  # For local use only. Generate a new secret for any real deployment: openssl rand -hex 32
+  UNSUBSCRIBE_SECRET: local-development-only-0000000000000000000000000000
+  SMTP_URL: smtp://mailpit:1025
+  EMAIL_FROM: Followtide Demo <outreach@example.com>
+  SMS_PROVIDER: log
+  MEETING_PROVIDER: fake
+
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
 
 services:
   db:
@@ -22,6 +40,67 @@ services:
     ports:
       - '127.0.0.1:1025:1025' # SMTP
       - '127.0.0.1:8025:8025' # web UI and API
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Applies migrations, then adds demo data if the database has no leads yet.
+  migrate:
+    build: *api-build
+    image: followtide-api
+    command: ['sh', '-c', 'node src/db/migrate.ts && node src/db/seed.ts']
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build: *api-build
+    image: followtide-api
+    environment:
+      <<: *app-env
+      HOST: 0.0.0.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/readyz']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  worker:
+    build: *api-build
+    image: followtide-api
+    command: ['node', 'src/worker.ts']
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: followtide-web
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
 
 volumes:
   db-data:

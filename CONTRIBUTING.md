@@ -37,7 +37,7 @@ npm test
 npm run build
 ```
 
-`npm run format` fixes formatting.
+`make check` runs all of them, and `npm run format` fixes formatting.
 
 ## Tests
 

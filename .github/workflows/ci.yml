@@ -52,3 +52,36 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Builds both images and proves a clean checkout comes up with demo data and sends email.
+  stack:
+    name: stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start the stack
+        run: docker compose up --build --detach --wait
+
+      - name: Check the dashboard, the API and the first sent emails
+        run: |
+          curl --fail --silent http://localhost:8080/ | grep --quiet '<div id="root">'
+          curl --fail --silent http://localhost:8080/api/stats | jq --exit-status '.leads.new + .leads.contacted > 0'
+          for attempt in $(seq 1 30); do
+            total=$(curl --fail --silent http://localhost:8025/api/v1/messages | jq .total)
+            if [ "$total" -gt 0 ]; then echo "Mailpit received $total emails"; exit 0; fi
+            sleep 2
+          done
+          echo "No email arrived in Mailpit" && exit 1
+
+      - name: Check that seeding again changes nothing
+        run: |
+          docker compose up --detach --force-recreate --no-deps migrate
+          docker compose wait migrate
+          docker compose logs migrate | grep --quiet 'skipping demo data'
+          curl --fail --silent 'http://localhost:8080/api/leads?pageSize=1' | jq --exit-status '.total == 20'
+
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
