@@ -1,5 +1,7 @@
 export type { ApiErrorBody } from './api.ts';
 export type { CountryCode } from 'libphonenumber-js';
+export { unreachableReason } from './consent.ts';
+export type { LeadContact } from './consent.ts';
 export { maxImportBytes, maxImportRows, parseLeadCsv } from './csv-import.ts';
 export type { LeadCsvParseResult, ParsedCsvRow, RejectedCsvRow } from './csv-import.ts';
 export {
@@ -43,6 +45,8 @@ export type {
   SequenceStepInput,
   SequenceUpdate,
 } from './sequences.ts';
+export { demoLeads, demoOutcomes, demoSequences } from './demo-data.ts';
+export type { DemoLead } from './demo-data.ts';
 export { estimateSms } from './sms.ts';
 export type { SmsEstimate } from './sms.ts';
 export {

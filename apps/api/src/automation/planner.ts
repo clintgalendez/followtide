@@ -1,4 +1,4 @@
-import { isFinishedLeadStatus } from '@followtide/shared';
+import { isFinishedLeadStatus, unreachableReason } from '@followtide/shared';
 import { and, asc, eq, inArray, lte } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
 import {
@@ -12,7 +12,7 @@ import {
 import { addMinutes, sendWindowOf, stopEnrollments } from '../enrollments/service.ts';
 import type { MessageLinks } from '../compliance/unsubscribe-token.ts';
 import { composeMessage } from './compose.ts';
-import { addressFor, unreachableReason } from './consent.ts';
+import { addressFor } from './consent.ts';
 import { nextSendTime } from './send-window.ts';
 
 export type PlanResult = Record<'queued' | 'skipped' | 'completed' | 'stopped', number>;
