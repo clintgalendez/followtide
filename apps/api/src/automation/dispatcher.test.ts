@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import { pino } from 'pino';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createLeadViaApi, createSequenceViaApi } from '../../test/factories.ts';
-import { createTestApp, testConfig, useTestDatabase } from '../../test/harness.ts';
+import { createTestApp, testConfig, testLinks, useTestDatabase } from '../../test/harness.ts';
 import { enrollments, leads, messages } from '../db/schema.ts';
 import { DeliveryError, type OutboundEmail, type OutboundSms } from '../providers/delivery.ts';
 import { type DispatchOptions, dispatchQueued, failStuckMessages } from './dispatcher.ts';
@@ -31,6 +31,7 @@ function fakeSenders() {
 let fake = fakeSenders();
 const options = (overrides: Partial<DispatchOptions> = {}): DispatchOptions => ({
   senders: fake.senders,
+  links: testLinks,
   ratePerMinute: { email: 60, sms: 30 },
   maxAttempts: 3,
   log: pino({ level: 'silent' }),
@@ -63,7 +64,7 @@ async function queueMessages(count: number, channel: 'email' | 'sms' = 'email') 
     url: `/api/sequences/${sequence.id}/enrollments`,
     payload: { leadIds },
   });
-  await planDueSteps(db, now);
+  await planDueSteps(db, now, testLinks);
   return leadIds;
 }
 
@@ -87,7 +88,16 @@ describe('dispatchQueued', () => {
     });
 
     expect(fake.sent).toHaveLength(1);
-    expect(fake.sent[0]).toMatchObject({ subject: 'Hi Lead0', text: 'Hello Lead0' });
+    const unsubscribeUrl = testLinks.unsubscribeUrl(leadId);
+    expect(fake.sent[0]).toEqual({
+      to: expect.stringMatching(/@example\.com$/) as unknown,
+      subject: 'Hi Lead0',
+      text: `Hello Lead0\n\n--\nTo stop receiving these emails, unsubscribe here: ${unsubscribeUrl}`,
+      headers: {
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
     expect(await onlyMessage()).toMatchObject({
       status: 'sent',
       attempts: 1,
@@ -105,7 +115,7 @@ describe('dispatchQueued', () => {
   it('sends SMS through the SMS sender', async () => {
     await queueMessages(1, 'sms');
     await dispatchQueued(db, options(), now);
-    expect(fake.sent).toEqual([{ to: '+12025550100', body: 'Hello Lead0' }]);
+    expect(fake.sent).toEqual([{ to: '+12025550100', body: 'Hello Lead0 Reply STOP to opt out.' }]);
   });
 
   it('leaves messages that are not yet due', async () => {

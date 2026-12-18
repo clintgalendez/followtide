@@ -2,7 +2,7 @@ import type { LeadDetail } from '@followtide/shared';
 import { asc, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createLeadViaApi, createSequenceViaApi } from '../../test/factories.ts';
-import { createTestApp, testConfig, useTestDatabase } from '../../test/harness.ts';
+import { createTestApp, testConfig, testLinks, useTestDatabase } from '../../test/harness.ts';
 import { enrollments, leads, messages } from '../db/schema.ts';
 import { planDueSteps } from './planner.ts';
 
@@ -38,14 +38,14 @@ const enrollmentFor = async (leadId: string) =>
 describe('planDueSteps', () => {
   it('queues the rendered message when the step is due and schedules the next step', async () => {
     const { lead } = await setUp();
-    expect(await planDueSteps(db, hours(-1))).toEqual({
+    expect(await planDueSteps(db, hours(-1), testLinks)).toEqual({
       queued: 0,
       skipped: 0,
       completed: 0,
       stopped: 0,
     });
 
-    expect(await planDueSteps(db, now)).toEqual({
+    expect(await planDueSteps(db, now, testLinks)).toEqual({
       queued: 1,
       skipped: 0,
       completed: 0,
@@ -57,7 +57,9 @@ describe('planDueSteps', () => {
       status: 'queued',
       toAddress: lead.email,
       subject: 'Welcome, Ana',
-      body: 'Hi Ana,\n\nThanks for your interest, Harbor Labs.',
+      body:
+        'Hi Ana,\n\nThanks for your interest, Harbor Labs.' +
+        `\n\n--\nTo stop receiving these emails, unsubscribe here: ${testLinks.unsubscribeUrl(lead.id)}`,
       nextAttemptAt: now,
     });
     // Step 2 is an SMS two days later: Friday 10:00 Manila, inside the window.
@@ -69,8 +71,8 @@ describe('planDueSteps', () => {
 
   it('records a skipped step the lead cannot receive and carries on', async () => {
     const { lead } = await setUp({ phone: undefined });
-    await planDueSteps(db, now);
-    await planDueSteps(db, new Date('2026-12-18T02:00:00Z'));
+    await planDueSteps(db, now, testLinks);
+    await planDueSteps(db, new Date('2026-12-18T02:00:00Z'), testLinks);
 
     const sent = await messagesFor(lead.id);
     expect(sent.map((m) => [m.channel, m.status, m.error])).toEqual([
@@ -87,10 +89,18 @@ describe('planDueSteps', () => {
     });
   });
 
+  it('adds the opt-out instruction to every SMS', async () => {
+    const { lead } = await setUp();
+    await planDueSteps(db, now, testLinks);
+    await planDueSteps(db, new Date('2026-12-18T02:00:00Z'), testLinks);
+    const sms = (await messagesFor(lead.id)).find((m) => m.channel === 'sms');
+    expect(sms?.body).toBe('Hi Ana, any questions? Reply STOP to opt out.');
+  });
+
   it('completes the enrolment after the last step', async () => {
     const { lead } = await setUp();
     for (const at of [now, new Date('2026-12-18T02:00:00Z'), new Date('2026-12-23T02:00:00Z')]) {
-      await planDueSteps(db, at);
+      await planDueSteps(db, at, testLinks);
     }
     expect((await messagesFor(lead.id)).map((m) => m.channel)).toEqual(['email', 'sms', 'email']);
     expect(await enrollmentFor(lead.id)).toMatchObject({
@@ -102,20 +112,20 @@ describe('planDueSteps', () => {
 
   it('never creates a second message for the same step, even if the position is replayed', async () => {
     const { lead } = await setUp();
-    await planDueSteps(db, now);
+    await planDueSteps(db, now, testLinks);
     await db
       .update(enrollments)
       .set({ nextStep: 0, nextRunAt: now })
       .where(eq(enrollments.leadId, lead.id));
 
-    expect((await planDueSteps(db, now)).queued).toBe(0);
+    expect((await planDueSteps(db, now, testLinks)).queued).toBe(0);
     expect(await messagesFor(lead.id)).toHaveLength(1);
   });
 
   it('stops rather than plans when the lead has finished', async () => {
     const { lead } = await setUp();
     await db.update(leads).set({ status: 'disqualified' }).where(eq(leads.id, lead.id));
-    expect(await planDueSteps(db, now)).toMatchObject({ queued: 0, stopped: 1 });
+    expect(await planDueSteps(db, now, testLinks)).toMatchObject({ queued: 0, stopped: 1 });
     expect(await enrollmentFor(lead.id)).toMatchObject({
       status: 'stopped',
       stopReason: 'disqualified',
@@ -132,7 +142,7 @@ describe('planDueSteps', () => {
       payload: { leadIds: ids },
     });
 
-    const results = await Promise.all([1, 2, 3, 4].map(() => planDueSteps(db, now, 10)));
+    const results = await Promise.all([1, 2, 3, 4].map(() => planDueSteps(db, now, testLinks, 10)));
     expect(results.reduce((sum, r) => sum + r.queued, 0)).toBe(30);
     expect(await db.select().from(messages)).toHaveLength(30);
     // A double claim would advance some enrolment twice and skip a step.

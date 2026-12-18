@@ -8,7 +8,7 @@ import type {
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createLeadViaApi, createSequenceViaApi } from '../../test/factories.ts';
-import { createTestApp, testConfig, useTestDatabase } from '../../test/harness.ts';
+import { createTestApp, testConfig, testLinks, useTestDatabase } from '../../test/harness.ts';
 import { planDueSteps } from '../automation/planner.ts';
 import { messages } from '../db/schema.ts';
 
@@ -109,7 +109,7 @@ describe('stopping enrolments', () => {
     const sequence = await createSequenceViaApi(app);
     const lead = await createLeadViaApi(app);
     await enroll(sequence.id, [lead.id]);
-    await planDueSteps(db, now);
+    await planDueSteps(db, now, testLinks);
     const [enrollment] = (await leadDetail(lead.id)).enrollments;
     if (!enrollment) throw new Error('expected an enrolment');
     return { sequence, lead, enrollment };
