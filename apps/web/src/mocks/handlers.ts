@@ -1,5 +1,6 @@
 import {
   type ImportResult,
+  isFinishedLeadStatus,
   type Lead,
   type LeadDetail,
   leadInputSchema,
@@ -11,7 +12,7 @@ import {
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import { error, invalid } from './responses.ts';
-import { addActivity, buildLead, type MockStore } from './store.ts';
+import { addActivity, buildLead, type MockStore, stopEnrollments } from './store.ts';
 
 const defaultCountry = 'PH';
 
@@ -126,6 +127,9 @@ export function leadHandlers(store: MockStore) {
       if (status && status !== lead.status) {
         addActivity(store, lead.id, 'status_changed', { from: lead.status, to: status });
         lead.status = status;
+        if (isFinishedLeadStatus(status)) {
+          stopEnrollments(store, (enrollment) => enrollment.leadId === lead.id, status);
+        }
       }
       Object.assign(lead, fields, { updatedAt: new Date().toISOString() });
       return HttpResponse.json(lead);
@@ -155,6 +159,7 @@ export function leadHandlers(store: MockStore) {
             phone: input.phone ?? null,
             company: input.company ?? null,
             timeZone: input.timeZone ?? 'Asia/Manila',
+            tags: input.tags ?? [],
             source: 'import',
           });
           store.leads.push(lead);

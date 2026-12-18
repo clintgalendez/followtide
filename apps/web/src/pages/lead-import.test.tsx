@@ -34,6 +34,10 @@ describe('Import leads', () => {
     await user.click(within(preview).getByRole('button', { name: 'Import 2 leads' }));
     expect(await screen.findByRole('heading', { name: 'Import complete' })).toHaveFocus();
     expect(store.leads.map((lead) => lead.firstName)).toEqual(['Existing', 'Ana', 'Marco']);
+
+    // Imported leads appear in the list, even though the file had no tags column.
+    await user.click(screen.getByRole('link', { name: 'View leads' }));
+    expect(await screen.findByRole('link', { name: 'Marco' })).toBeInTheDocument();
   });
 
   it('asks for a file before checking', async () => {

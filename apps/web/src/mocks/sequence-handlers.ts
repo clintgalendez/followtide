@@ -16,10 +16,17 @@ import {
   smsOptOutFooter,
   type Stats,
   templateValuesFor,
+  unreachableReason,
 } from '@followtide/shared';
 import { http, HttpResponse } from 'msw';
 import { error, invalid } from './responses.ts';
-import { addActivity, type MockStore, mockId, type StoredSequence } from './store.ts';
+import {
+  addActivity,
+  type MockStore,
+  mockId,
+  stopEnrollments,
+  type StoredSequence,
+} from './store.ts';
 
 const withCounts = (store: MockStore, sequence: StoredSequence): Sequence => {
   const counts = { active: 0, completed: 0, stopped: 0 };
@@ -27,13 +34,8 @@ const withCounts = (store: MockStore, sequence: StoredSequence): Sequence => {
   return { ...sequence, enrollmentCounts: counts };
 };
 
-function canReach(lead: Lead, sequence: StoredSequence) {
-  return sequence.steps.some((step) =>
-    step.channel === 'email'
-      ? lead.email !== null && lead.emailUnsubscribedAt === null
-      : lead.phone !== null && lead.smsOptedOutAt === null,
-  );
-}
+const canReach = (lead: Lead, sequence: StoredSequence) =>
+  sequence.steps.some((step) => !unreachableReason(lead, step.channel));
 
 /** Queues the first step's message the way the API's planner would, footer included. */
 function queueFirstStep(store: MockStore, lead: Lead, sequence: StoredSequence) {
@@ -125,24 +127,11 @@ export function sequenceHandlers(store: MockStore) {
       const patch = sequenceUpdateSchema.safeParse(await request.json());
       if (!patch.success) return invalid(patch.error);
       if (patch.data.status === 'archived' && sequence.status === 'active') {
-        for (const enrollment of store.enrollments) {
-          if (enrollment.sequenceId !== sequence.id || enrollment.status !== 'active') continue;
-          Object.assign(enrollment, {
-            status: 'stopped',
-            stopReason: 'sequence_archived',
-            nextRunAt: null,
-          });
-          addActivity(store, enrollment.leadId, 'enrollment_stopped', {
-            sequenceName: sequence.name,
-            reason: 'sequence_archived',
-          });
-        }
-        for (const message of store.messages) {
-          if (message.sequenceId === sequence.id && message.status === 'queued') {
-            message.status = 'cancelled';
-            message.error = 'Sequence stopped';
-          }
-        }
+        stopEnrollments(
+          store,
+          (enrollment) => enrollment.sequenceId === sequence.id,
+          'sequence_archived',
+        );
       }
       Object.assign(sequence, patch.data, { updatedAt: new Date().toISOString() });
       return HttpResponse.json(withCounts(store, sequence));
