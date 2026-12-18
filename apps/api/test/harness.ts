@@ -10,6 +10,8 @@ export const testConfig: Config = {
   HOST: '127.0.0.1',
   PORT: 0,
   DATABASE_URL: testDatabaseUrl,
+  DEFAULT_TIMEZONE: 'Asia/Manila',
+  DEFAULT_PHONE_COUNTRY: 'PH',
 };
 
 /** One pool per test file, closed when the file finishes. */
