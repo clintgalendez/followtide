@@ -7,7 +7,7 @@ export function NotFoundPage() {
     <>
       <h1>Page not found</h1>
       <p>
-        Check the address, or go to the <Link to="/leads">leads list</Link>.
+        Check the address, or go to the <Link to="/">overview</Link>.
       </p>
     </>
   );

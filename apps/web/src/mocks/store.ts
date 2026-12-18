@@ -1,14 +1,32 @@
-import type { Activity, ActivityType, Lead } from '@followtide/shared';
+import type {
+  Activity,
+  ActivityType,
+  Enrollment,
+  Lead,
+  MessageListItem,
+  Sequence,
+} from '@followtide/shared';
 
 export type StoredActivity = Activity & { leadId: string };
+export type StoredSequence = Omit<Sequence, 'enrollmentCounts'>;
+export type StoredEnrollment = Enrollment & { leadId: string };
 
 /** In-memory stand-in for the API's database, used by tests and the static demo. */
 export interface MockStore {
   leads: Lead[];
   activities: StoredActivity[];
+  sequences: StoredSequence[];
+  enrollments: StoredEnrollment[];
+  messages: MessageListItem[];
 }
 
-export const emptyStore = (): MockStore => ({ leads: [], activities: [] });
+export const emptyStore = (): MockStore => ({
+  leads: [],
+  activities: [],
+  sequences: [],
+  enrollments: [],
+  messages: [],
+});
 
 let nextId = 1;
 /** UUID-shaped ids that are stable from run to run. */
