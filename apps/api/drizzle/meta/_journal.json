@@ -15,6 +15,13 @@
       "when": 1797563727576,
       "tag": "0001_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797564343080,
+      "tag": "0002_sequences",
+      "breakpoints": true
     }
   ]
 }

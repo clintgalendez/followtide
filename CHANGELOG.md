@@ -19,3 +19,6 @@ All notable changes to this project are documented here. The format follows
 - CSV lead import with header aliases, per-row validation and line numbers, duplicate detection
   within the file, a dry-run mode, and upserts that fill in missing contact details but never
   replace existing ones.
+- Sequences of email and SMS steps with delays, templates with `{{variable|fallback}}`
+  placeholders validated on save, per-sequence send windows, and SMS segment estimation for GSM-7
+  and UCS-2.

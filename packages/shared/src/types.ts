@@ -1,4 +1,5 @@
 import type { LeadStatus } from './leads.ts';
+import type { Channel, SendWindow, SequenceStatus } from './sequences.ts';
 
 /** JSON shapes returned by the API. Timestamps are ISO 8601 strings in UTC. */
 
@@ -55,4 +56,25 @@ export interface ImportResult {
   rejected: { line: number; errors: string[] }[];
   /** Header names that did not match a known field and were skipped. */
   ignoredColumns: string[];
+}
+
+export interface SequenceStep {
+  id: string;
+  /** Zero-based order within the sequence. */
+  position: number;
+  channel: Channel;
+  /** Minutes after the previous step, or after enrolment for the first step. */
+  delayMinutes: number;
+  subject: string | null;
+  body: string;
+}
+
+export interface Sequence {
+  id: string;
+  name: string;
+  status: SequenceStatus;
+  sendWindow: SendWindow;
+  steps: SequenceStep[];
+  createdAt: string;
+  updatedAt: string;
 }
