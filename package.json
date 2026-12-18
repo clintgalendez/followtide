@@ -13,9 +13,14 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "npm run dev -w @followtide/api",
+    "migrate": "npm run migrate -w @followtide/api",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
