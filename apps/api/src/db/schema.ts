@@ -1,11 +1,13 @@
-import { type ActivityType, leadStatuses } from '@followtide/shared';
+import { type ActivityType, channels, leadStatuses, sequenceStatuses } from '@followtide/shared';
 import { sql } from 'drizzle-orm';
 import {
   check,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -68,4 +70,47 @@ export const activities = pgTable(
     occurredAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('activities_lead_occurred_idx').on(t.leadId, t.occurredAt.desc())],
+);
+
+export const channel = pgEnum('channel', channels);
+export const sequenceStatus = pgEnum('sequence_status', sequenceStatuses);
+
+export const sequences = pgTable(
+  'sequences',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    name: text().notNull(),
+    status: sequenceStatus().notNull().default('active'),
+    /** ISO weekdays, 1 = Monday. */
+    sendDays: smallint().array().notNull(),
+    /** Minutes after local midnight in the lead's time zone. */
+    sendStartMinute: smallint().notNull(),
+    sendEndMinute: smallint().notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      'sequences_send_window_valid',
+      sql`${t.sendStartMinute} >= 0 and ${t.sendEndMinute} <= 1440 and ${t.sendStartMinute} < ${t.sendEndMinute}`,
+    ),
+  ],
+);
+
+export const sequenceSteps = pgTable(
+  'sequence_steps',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    sequenceId: uuid()
+      .notNull()
+      .references(() => sequences.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    channel: channel().notNull(),
+    delayMinutes: integer().notNull(),
+    subject: text(),
+    body: text().notNull(),
+  },
+  (t) => [
+    uniqueIndex('sequence_steps_position_key').on(t.sequenceId, t.position),
+    check('sequence_steps_delay_non_negative', sql`${t.delayMinutes} >= 0`),
+  ],
 );
