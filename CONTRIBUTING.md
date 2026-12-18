@@ -44,6 +44,19 @@ npm run build
 - Put unit tests next to the code they cover (`*.test.ts`).
 - Integration tests run against a real PostgreSQL database, not mocks.
 - Prefer tests that would catch a real regression over tests that chase coverage.
+- End-to-end tests live in [`e2e/`](e2e/) and drive Chromium against the real API, worker and
+  production web build, on ports 3100 and 4173 with their own `followtide_e2e` database. They
+  include axe accessibility checks at phone and desktop widths and keyboard-only checks. To run
+  them locally:
+
+  ```sh
+  make services                      # PostgreSQL and Mailpit
+  npx playwright install chromium    # once
+  npm run test:e2e
+  ```
+
+  Each test creates its own uniquely named data, so the tests run in parallel and can be repeated
+  against the same database.
 
 ## Decisions and documentation
 
