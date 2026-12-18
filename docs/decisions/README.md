@@ -9,3 +9,5 @@ downsides we accepted. All records below are accepted unless marked otherwise.
 3. [Technology stack](0003-technology-stack.md)
 4. [Repository layout and native TypeScript execution](0004-repository-layout-and-native-typescript.md)
 5. [Sequence steps are fixed once created](0005-sequence-steps-are-fixed-once-created.md)
+6. [PostgreSQL as the work queue](0006-postgres-as-the-work-queue.md)
+7. [Send windows in the recipient's time zone](0007-send-windows-in-the-recipients-time-zone.md)
