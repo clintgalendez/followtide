@@ -10,8 +10,16 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 3000,
       DATABASE_URL: valid.DATABASE_URL,
+      PUBLIC_BASE_URL: 'http://localhost:3000',
       DEFAULT_TIMEZONE: 'Asia/Manila',
       DEFAULT_PHONE_COUNTRY: 'PH',
+      SMTP_URL: 'smtp://localhost:1025',
+      EMAIL_FROM: 'Followtide <outreach@example.com>',
+      SMS_PROVIDER: 'log',
+      EMAIL_RATE_PER_MINUTE: 60,
+      SMS_RATE_PER_MINUTE: 30,
+      MAX_SEND_ATTEMPTS: 4,
+      WORKER_POLL_INTERVAL_MS: 5000,
     });
   });
 
@@ -38,6 +46,36 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...valid, DEFAULT_PHONE_COUNTRY: 'au' }).DEFAULT_PHONE_COUNTRY).toBe('AU');
     expect(() => loadConfig({ ...valid, DEFAULT_PHONE_COUNTRY: 'XX' })).toThrow(/two-letter/);
     expect(() => loadConfig({ ...valid, DEFAULT_TIMEZONE: 'Manila' })).toThrow(/IANA/);
+  });
+
+  it('requires Twilio credentials only when Twilio is the SMS provider', () => {
+    expect(() => loadConfig({ ...valid, SMS_PROVIDER: 'twilio' })).toThrow(
+      /TWILIO_ACCOUNT_SID: is required[\s\S]*TWILIO_AUTH_TOKEN: is required[\s\S]*TWILIO_FROM: is required/,
+    );
+    const twilio = loadConfig({
+      ...valid,
+      SMS_PROVIDER: 'twilio',
+      TWILIO_ACCOUNT_SID: `AC${'a'.repeat(32)}`,
+      TWILIO_AUTH_TOKEN: 'token',
+      TWILIO_FROM: '+12025550100',
+    });
+    expect(twilio.SMS_PROVIDER).toBe('twilio');
+  });
+
+  it('treats empty optional settings as unset, as written in .env.example', () => {
+    const config = loadConfig({
+      ...valid,
+      TWILIO_ACCOUNT_SID: '',
+      TWILIO_AUTH_TOKEN: '',
+      TWILIO_FROM: '',
+    });
+    expect(config.TWILIO_ACCOUNT_SID).toBeUndefined();
+  });
+
+  it('drops a trailing slash from the public base URL', () => {
+    expect(
+      loadConfig({ ...valid, PUBLIC_BASE_URL: 'https://outreach.example.com/' }).PUBLIC_BASE_URL,
+    ).toBe('https://outreach.example.com');
   });
 
   it('rejects a missing database URL', () => {

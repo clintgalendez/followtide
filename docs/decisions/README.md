@@ -11,3 +11,5 @@ downsides we accepted. All records below are accepted unless marked otherwise.
 5. [Sequence steps are fixed once created](0005-sequence-steps-are-fixed-once-created.md)
 6. [PostgreSQL as the work queue](0006-postgres-as-the-work-queue.md)
 7. [Send windows in the recipient's time zone](0007-send-windows-in-the-recipients-time-zone.md)
+8. [At-most-once delivery for ambiguous failures](0008-at-most-once-delivery-for-ambiguous-failures.md)
+9. [Provider adapters with local stand-ins](0009-provider-adapters-with-local-stand-ins.md)

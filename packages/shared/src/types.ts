@@ -36,6 +36,9 @@ export const activityTypes = [
   'step_skipped',
   'enrollment_completed',
   'enrollment_stopped',
+  'message_sent',
+  'message_failed',
+  'sms_opted_out',
 ] as const;
 export type ActivityType = (typeof activityTypes)[number];
 

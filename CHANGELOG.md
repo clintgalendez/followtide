@@ -25,3 +25,7 @@ All notable changes to this project are documented here. The format follows
 - Enrolment of up to 1,000 leads at a time with skip reasons, a planner that turns due steps into
   queued messages inside each lead's local send window (daylight-saving aware), and automatic
   stops when a lead replies, books a meeting, is disqualified, or the sequence is archived.
+- Delivery worker: email through any SMTP server, SMS through Twilio (or a log-only sender for
+  local development), per-channel rate limits, retries with exponential backoff only when the
+  provider certainly did not accept the message, recovery of messages stuck mid-send, and
+  graceful shutdown.

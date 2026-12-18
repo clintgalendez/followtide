@@ -1,28 +1,70 @@
 import { isPhoneCountry, isValidTimeZone } from '@followtide/shared';
 import { z } from 'zod';
 
-const configSchema = z.object({
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  HOST: z.string().min(1).default('127.0.0.1'),
-  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
-  /** Time zone for leads created without one. */
-  DEFAULT_TIMEZONE: z
-    .string()
-    .default('Asia/Manila')
-    .refine(isValidTimeZone, 'must be an IANA time zone such as Asia/Manila'),
-  /** Country used to read phone numbers written without a country code. */
-  DEFAULT_PHONE_COUNTRY: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .default('PH')
-    .transform((value, ctx) => {
-      if (isPhoneCountry(value)) return value;
-      ctx.addIssue({ code: 'custom', message: 'must be a two-letter country code such as PH' });
-      return z.NEVER;
-    }),
-});
+const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+
+/** An optional setting; a variable that is present but empty (`KEY=`) counts as unset. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const configSchema = z
+  .object({
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    HOST: z.string().min(1).default('127.0.0.1'),
+    PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
+    /** Public origin of the API, used in links and webhook URLs sent to providers. */
+    PUBLIC_BASE_URL: z
+      .url({ protocol: /^https?$/ })
+      .default('http://localhost:3000')
+      .transform((url) => url.replace(/\/+$/, '')),
+    /** Time zone for leads created without one. */
+    DEFAULT_TIMEZONE: z
+      .string()
+      .default('Asia/Manila')
+      .refine(isValidTimeZone, 'must be an IANA time zone such as Asia/Manila'),
+    /** Country used to read phone numbers written without a country code. */
+    DEFAULT_PHONE_COUNTRY: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .default('PH')
+      .transform((value, ctx) => {
+        if (isPhoneCountry(value)) return value;
+        ctx.addIssue({ code: 'custom', message: 'must be a two-letter country code such as PH' });
+        return z.NEVER;
+      }),
+
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }).default('smtp://localhost:1025'),
+    EMAIL_FROM: z.string().min(3).default('Followtide <outreach@example.com>'),
+
+    SMS_PROVIDER: z.enum(['log', 'twilio']).default('log'),
+    TWILIO_ACCOUNT_SID: optional(
+      z.string().regex(/^AC[0-9a-fA-F]{32}$/, 'must look like AC followed by 32 hex characters'),
+    ),
+    TWILIO_AUTH_TOKEN: optional(z.string()),
+    /** A sender number in E.164, or a Messaging Service SID starting with MG. */
+    TWILIO_FROM: optional(z.string()),
+
+    EMAIL_RATE_PER_MINUTE: positiveInt(60),
+    SMS_RATE_PER_MINUTE: positiveInt(30),
+    MAX_SEND_ATTEMPTS: positiveInt(4),
+    WORKER_POLL_INTERVAL_MS: positiveInt(5_000),
+  })
+  .superRefine((config, ctx) => {
+    if (config.SMS_PROVIDER !== 'twilio') return;
+    for (const key of ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'] as const) {
+      if (!config[key]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: 'is required when SMS_PROVIDER=twilio',
+        });
+      }
+    }
+  });
 
 export type Config = z.infer<typeof configSchema>;
 
@@ -45,4 +87,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     );
   }
   return result.data;
+}
+
+/** For entry points: prints configuration problems and exits instead of throwing a stack trace. */
+export function loadConfigOrExit(): Config {
+  try {
+    return loadConfig();
+  } catch (err) {
+    if (!(err instanceof ConfigError)) throw err;
+    console.error(err.message);
+    process.exit(1);
+  }
 }

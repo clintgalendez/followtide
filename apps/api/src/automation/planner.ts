@@ -14,12 +14,7 @@ import { composeMessage } from './compose.ts';
 import { addressFor, unreachableReason } from './consent.ts';
 import { nextSendTime } from './send-window.ts';
 
-export interface PlanResult {
-  queued: number;
-  skipped: number;
-  completed: number;
-  stopped: number;
-}
+export type PlanResult = Record<'queued' | 'skipped' | 'completed' | 'stopped', number>;
 
 /**
  * Turns due enrolment steps into queued messages and schedules each enrolment's next step.

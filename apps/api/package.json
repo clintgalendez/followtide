@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/server.ts | pino-pretty",
     "start": "node src/server.ts",
+    "dev:worker": "node --watch --env-file-if-exists=../../.env src/worker.ts | pino-pretty",
+    "worker": "node src/worker.ts",
     "migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
@@ -16,6 +18,7 @@
     "@followtide/shared": "^0.0.0",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
