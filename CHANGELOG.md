@@ -39,6 +39,10 @@ All notable changes to this project are documented here. The format follows
   filters, pagination and multi-select; lead detail with consent, status and activity timeline;
   an add-lead form with an error summary linked to each field; and CSV import with a dry-run
   preview of rejected rows before anything is saved.
+- Sequence builder with keyboard reordering, per-step server errors, a live SMS segment counter
+  and previews for a sample lead; sequence list and detail with archiving; enrolment of selected
+  leads with a summary of who was skipped and why; a message log; and an overview page. Backed by
+  new `GET /api/messages` and `GET /api/stats` endpoints.
 
 ### Fixed
 
