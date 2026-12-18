@@ -32,3 +32,6 @@ All notable changes to this project are documented here. The format follows
 - Opt-outs: signed one-click unsubscribe links and `List-Unsubscribe` headers on every email, a
   STOP footer on every SMS, and signed Twilio webhooks for delivery status, STOP/START keywords
   and replies. Any opt-out or reply stops the lead's sequences at once.
+- Meetings: book a Zoom call from a lead (Server-to-Server OAuth with token caching), which marks
+  the lead `meeting_booked`, stops their sequences and queues an invite email with the join link
+  shown in the lead's time zone. A fake provider is used when Zoom is not configured.

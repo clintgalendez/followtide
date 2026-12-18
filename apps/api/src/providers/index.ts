@@ -2,8 +2,10 @@ import type { Logger } from 'pino';
 import type { Config } from '../config.ts';
 import type { EmailSender, SmsSender } from './delivery.ts';
 import { createLogSmsSender } from './log-sms.ts';
+import { createFakeMeetingProvider, type MeetingProvider } from './meetings.ts';
 import { createSmtpEmailSender } from './smtp-email.ts';
 import { createTwilioSmsSender } from './twilio-sms.ts';
+import { createZoomMeetingProvider } from './zoom-meetings.ts';
 
 export interface Senders {
   email: EmailSender;
@@ -28,4 +30,13 @@ export function createSenders(config: Config, log: Logger): Senders {
       statusCallbackUrl: `${config.PUBLIC_BASE_URL}/webhooks/twilio/status`,
     }),
   };
+}
+
+export function createMeetingProvider(config: Config): MeetingProvider {
+  if (config.MEETING_PROVIDER === 'fake') return createFakeMeetingProvider();
+  return createZoomMeetingProvider({
+    accountId: config.ZOOM_ACCOUNT_ID ?? '',
+    clientId: config.ZOOM_CLIENT_ID ?? '',
+    clientSecret: config.ZOOM_CLIENT_SECRET ?? '',
+  });
 }

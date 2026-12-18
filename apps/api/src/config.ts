@@ -51,21 +51,28 @@ const configSchema = z
     /** A sender number in E.164, or a Messaging Service SID starting with MG. */
     TWILIO_FROM: optional(z.string()),
 
+    MEETING_PROVIDER: z.enum(['fake', 'zoom']).default('fake'),
+    ZOOM_ACCOUNT_ID: optional(z.string()),
+    ZOOM_CLIENT_ID: optional(z.string()),
+    ZOOM_CLIENT_SECRET: optional(z.string()),
+
     EMAIL_RATE_PER_MINUTE: positiveInt(60),
     SMS_RATE_PER_MINUTE: positiveInt(30),
     MAX_SEND_ATTEMPTS: positiveInt(4),
     WORKER_POLL_INTERVAL_MS: positiveInt(5_000),
   })
   .superRefine((config, ctx) => {
-    if (config.SMS_PROVIDER !== 'twilio') return;
-    for (const key of ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'] as const) {
-      if (!config[key]) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [key],
-          message: 'is required when SMS_PROVIDER=twilio',
-        });
+    const require = (keys: readonly (keyof typeof config)[], when: string) => {
+      for (const key of keys) {
+        if (!config[key])
+          ctx.addIssue({ code: 'custom', path: [key], message: `is required when ${when}` });
       }
+    };
+    if (config.SMS_PROVIDER === 'twilio') {
+      require(['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'], 'SMS_PROVIDER=twilio');
+    }
+    if (config.MEETING_PROVIDER === 'zoom') {
+      require(['ZOOM_ACCOUNT_ID', 'ZOOM_CLIENT_ID', 'ZOOM_CLIENT_SECRET'], 'MEETING_PROVIDER=zoom');
     }
   });
 

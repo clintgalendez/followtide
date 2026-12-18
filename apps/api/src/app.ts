@@ -7,6 +7,8 @@ import { healthRoutes } from './http/health.ts';
 import { unsubscribeRoutes } from './compliance/unsubscribe-routes.ts';
 import { enrollmentRoutes } from './enrollments/routes.ts';
 import { leadRoutes } from './leads/routes.ts';
+import { meetingRoutes } from './meetings/routes.ts';
+import type { MeetingProvider } from './providers/meetings.ts';
 import { sequenceRoutes } from './sequences/routes.ts';
 import { twilioWebhookRoutes } from './webhooks/twilio.ts';
 
@@ -15,6 +17,7 @@ export interface AppDependencies {
   db: Database;
   /** Current time; injectable so scheduling can be tested at fixed instants. */
   now: () => Date;
+  meetings: MeetingProvider;
 }
 
 export function buildApp(
@@ -55,6 +58,7 @@ export function buildApp(
   leadRoutes(app, deps);
   sequenceRoutes(app, deps);
   enrollmentRoutes(app, deps);
+  meetingRoutes(app, deps);
   twilioWebhookRoutes(app, deps);
   unsubscribeRoutes(app, deps);
 

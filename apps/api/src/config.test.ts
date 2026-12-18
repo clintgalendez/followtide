@@ -20,6 +20,7 @@ describe('loadConfig', () => {
       SMTP_URL: 'smtp://localhost:1025',
       EMAIL_FROM: 'Followtide <outreach@example.com>',
       SMS_PROVIDER: 'log',
+      MEETING_PROVIDER: 'fake',
       EMAIL_RATE_PER_MINUTE: 60,
       SMS_RATE_PER_MINUTE: 30,
       MAX_SEND_ATTEMPTS: 4,
@@ -65,6 +66,12 @@ describe('loadConfig', () => {
       TWILIO_FROM: '+12025550100',
     });
     expect(twilio.SMS_PROVIDER).toBe('twilio');
+  });
+
+  it('requires Zoom credentials only when Zoom is the meeting provider', () => {
+    expect(() => loadConfig({ ...valid, MEETING_PROVIDER: 'zoom', ZOOM_CLIENT_ID: 'id' })).toThrow(
+      /ZOOM_ACCOUNT_ID: is required when MEETING_PROVIDER=zoom[\s\S]*ZOOM_CLIENT_SECRET: is required/,
+    );
   });
 
   it('treats empty optional settings as unset, as written in .env.example', () => {
