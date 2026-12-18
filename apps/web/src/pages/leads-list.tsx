@@ -132,7 +132,9 @@ function LeadResults({ items, total, page, pageSize, filtered }: LeadResultsProp
             ? filtered
               ? 'No leads match these filters.'
               : 'No leads yet.'
-            : `Showing ${first}–${last} of ${total} leads`}
+            : total === 1
+              ? 'Showing 1 lead'
+              : `Showing ${first}–${last} of ${total} leads`}
         </p>
         <p aria-live="polite" className="selection-status">
           {selected.size > 0 ? `${selected.size} selected` : ''}
