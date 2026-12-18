@@ -4,9 +4,9 @@ import {
   type EnrollmentStatus,
   type FinishedLeadStatus,
   isFinishedLeadStatus,
+  unreachableReason,
 } from '@followtide/shared';
 import { and, asc, count, desc, eq, inArray, type SQL } from 'drizzle-orm';
-import { unreachableReason } from '../automation/consent.ts';
 import { nextSendTime } from '../automation/send-window.ts';
 import type { Database, Executor } from '../db/client.ts';
 import {

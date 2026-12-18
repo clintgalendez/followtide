@@ -1,4 +1,9 @@
-import { type Channel, channels, isFinishedLeadStatus } from '@followtide/shared';
+import {
+  type Channel,
+  channels,
+  isFinishedLeadStatus,
+  unreachableReason,
+} from '@followtide/shared';
 import { and, asc, count, eq, gt, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import type { Logger } from 'pino';
 import { optOutOfSms } from '../compliance/actions.ts';
@@ -9,7 +14,6 @@ import { DeliveryError } from '../providers/delivery.ts';
 import type { Senders } from '../providers/index.ts';
 import { retryDelayMs } from './backoff.ts';
 import { unsubscribeHeaders } from './compose.ts';
-import { unreachableReason } from './consent.ts';
 
 type MessageRow = typeof messages.$inferSelect;
 type Outcome = 'sent' | 'retrying' | 'failed' | 'cancelled';

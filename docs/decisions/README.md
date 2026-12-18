@@ -15,3 +15,4 @@ downsides we accepted. All records below are accepted unless marked otherwise.
 9. [Provider adapters with local stand-ins](0009-provider-adapters-with-local-stand-ins.md)
 10. [Consent and opt-out handling](0010-consent-and-opt-out-handling.md)
 11. [One-command stack with demo data](0011-one-command-stack-with-demo-data.md)
+12. [Static demo with Mock Service Worker](0012-static-demo-with-mock-service-worker.md)
