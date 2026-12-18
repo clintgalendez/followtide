@@ -12,7 +12,7 @@ export default defineConfig(
     '**/coverage/',
     '**/playwright-report/',
     '**/test-results/',
-    'apps/web/public/mockServiceWorker.js',
+    '**/dist-demo/',
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
