@@ -5,6 +5,7 @@ import type { Database } from './db/client.ts';
 import { errorHandler, notFoundHandler } from './http/errors.ts';
 import { healthRoutes } from './http/health.ts';
 import { leadRoutes } from './leads/routes.ts';
+import { sequenceRoutes } from './sequences/routes.ts';
 
 export interface AppDependencies {
   config: Config;
@@ -38,6 +39,7 @@ export function buildApp(
 
   healthRoutes(app, deps.db);
   leadRoutes(app, deps);
+  sequenceRoutes(app, deps);
 
   return app;
 }
