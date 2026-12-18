@@ -44,3 +44,15 @@ export interface Activity {
 export interface LeadDetail extends Lead {
   activities: Activity[];
 }
+
+export interface ImportResult {
+  dryRun: boolean;
+  /** Data rows in the file, excluding the header. */
+  totalRows: number;
+  created: number;
+  updated: number;
+  unchanged: number;
+  rejected: { line: number; errors: string[] }[];
+  /** Header names that did not match a known field and were skipped. */
+  ignoredColumns: string[];
+}

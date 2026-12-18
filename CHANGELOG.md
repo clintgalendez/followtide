@@ -16,3 +16,6 @@ All notable changes to this project are documented here. The format follows
 - Lead management API: create, list with search, status and tag filters and paging, view with an
   activity timeline, and update. Emails are normalised, phone numbers stored in E.164, time zones
   validated, and duplicates rejected with 409.
+- CSV lead import with header aliases, per-row validation and line numbers, duplicate detection
+  within the file, a dry-run mode, and upserts that fill in missing contact details but never
+  replace existing ones.
