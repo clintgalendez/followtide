@@ -49,8 +49,13 @@ All notable changes to this project are documented here. The format follows
 - End-to-end tests in Chromium covering CSV import, sequence creation, enrolment, delivery to
   Mailpit and unsubscribing, plus axe accessibility checks on every page at phone and desktop
   widths and keyboard-only checks. They run in CI as a required `e2e` check.
+- A static demo on GitHub Pages that runs the web app against a simulated API in the browser, with
+  the same synthetic data as the local stack.
 
 ### Fixed
 
+- The in-memory API used by tests and the demo now gives imported leads an empty tag list and
+  stops enrolments when a lead's status is set to replied, meeting booked or disqualified, as the
+  real API does.
 - `@followtide/shared` now declares its `zod` dependency instead of relying on hoisting.
 - Creating a lead reports a missing email or phone together with other problems, not after them.
