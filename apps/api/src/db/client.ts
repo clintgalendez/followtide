@@ -9,3 +9,15 @@ export function createDatabase(connectionString: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>['db'];
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+/** Anything that can run a query: the pool-backed database or an open transaction. */
+export type Executor = Database | Transaction;
+
+/** Returns the only row of a result that must have exactly one, such as `insert ... returning`. */
+export function single<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined || rows.length > 1) {
+    throw new Error(`Expected exactly one row, got ${rows.length}`);
+  }
+  return row;
+}
