@@ -13,3 +13,6 @@ All notable changes to this project are documented here. The format follows
 - API foundation: environment configuration validated at start-up, structured JSON logging with
   request ids, a consistent JSON error envelope, `/healthz` and `/readyz` endpoints, and
   PostgreSQL migrations with Drizzle.
+- Lead management API: create, list with search, status and tag filters and paging, view with an
+  activity timeline, and update. Emails are normalised, phone numbers stored in E.164, time zones
+  validated, and duplicates rejected with 409.
