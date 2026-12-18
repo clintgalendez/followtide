@@ -2,12 +2,19 @@ import type { Sequence, SequenceInput, SequenceStatus, SequenceUpdate } from '@f
 import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { type Executor, single } from '../db/client.ts';
 import { sequenceSteps, sequences } from '../db/schema.ts';
+import { enrollmentCounts, stopEnrollments } from '../enrollments/service.ts';
 import { notFound } from '../http/errors.ts';
 
 type SequenceRow = typeof sequences.$inferSelect;
 type StepRow = typeof sequenceSteps.$inferSelect;
 
-function toSequence(row: SequenceRow, steps: StepRow[]): Sequence {
+const noEnrollments = { active: 0, completed: 0, stopped: 0 };
+
+function toSequence(
+  row: SequenceRow,
+  steps: StepRow[],
+  counts: Sequence['enrollmentCounts'] = noEnrollments,
+): Sequence {
   return {
     id: row.id,
     name: row.name,
@@ -28,6 +35,7 @@ function toSequence(row: SequenceRow, steps: StepRow[]): Sequence {
         subject: step.subject,
         body: step.body,
       })),
+    enrollmentCounts: counts,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -93,7 +101,8 @@ export async function getSequence(db: Executor, id: string): Promise<Sequence> {
     .from(sequenceSteps)
     .where(eq(sequenceSteps.sequenceId, id))
     .orderBy(asc(sequenceSteps.position));
-  return toSequence(row, steps);
+  const counts = await enrollmentCounts(db, [id]);
+  return toSequence(row, steps, counts.get(id));
 }
 
 export async function updateSequence(
@@ -102,8 +111,13 @@ export async function updateSequence(
   patch: SequenceUpdate,
 ): Promise<Sequence> {
   if (patch.name !== undefined || patch.status !== undefined) {
-    const updated = await db.update(sequences).set(patch).where(eq(sequences.id, id)).returning();
-    if (updated.length === 0) throw notFound('Sequence');
+    await db.transaction(async (tx) => {
+      const updated = await tx.update(sequences).set(patch).where(eq(sequences.id, id)).returning();
+      if (updated.length === 0) throw notFound('Sequence');
+      if (patch.status === 'archived') {
+        await stopEnrollments(tx, { sequenceId: id }, 'sequence_archived');
+      }
+    });
   }
   return getSequence(db, id);
 }

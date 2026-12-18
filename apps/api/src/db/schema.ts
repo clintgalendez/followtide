@@ -1,4 +1,11 @@
-import { type ActivityType, channels, leadStatuses, sequenceStatuses } from '@followtide/shared';
+import {
+  type ActivityType,
+  channels,
+  enrollmentStatuses,
+  leadStatuses,
+  messageStatuses,
+  sequenceStatuses,
+} from '@followtide/shared';
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -112,5 +119,74 @@ export const sequenceSteps = pgTable(
   (t) => [
     uniqueIndex('sequence_steps_position_key').on(t.sequenceId, t.position),
     check('sequence_steps_delay_non_negative', sql`${t.delayMinutes} >= 0`),
+  ],
+);
+
+export const enrollmentStatus = pgEnum('enrollment_status', enrollmentStatuses);
+
+/** A lead's progress through a sequence. */
+export const enrollments = pgTable(
+  'enrollments',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    sequenceId: uuid()
+      .notNull()
+      .references(() => sequences.id, { onDelete: 'cascade' }),
+    leadId: uuid()
+      .notNull()
+      .references(() => leads.id, { onDelete: 'cascade' }),
+    status: enrollmentStatus().notNull().default('active'),
+    /** Position of the next step to plan. */
+    nextStep: integer().notNull().default(0),
+    /** When the next step is due; null once the enrolment is no longer active. */
+    nextRunAt: timestamp({ withTimezone: true }),
+    stopReason: text(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('enrollments_sequence_lead_key').on(t.sequenceId, t.leadId),
+    index('enrollments_due_idx')
+      .on(t.nextRunAt)
+      .where(sql`${t.status} = 'active'`),
+    index('enrollments_lead_idx').on(t.leadId),
+  ],
+);
+
+export const messageStatus = pgEnum('message_status', messageStatuses);
+
+/** One outbound message: the outbox the delivery worker drains. */
+export const messages = pgTable(
+  'messages',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    leadId: uuid()
+      .notNull()
+      .references(() => leads.id, { onDelete: 'cascade' }),
+    enrollmentId: uuid().references(() => enrollments.id, { onDelete: 'cascade' }),
+    stepId: uuid().references(() => sequenceSteps.id, { onDelete: 'set null' }),
+    channel: channel().notNull(),
+    /** Email address or E.164 number; null when the step was skipped for lack of one. */
+    toAddress: text(),
+    subject: text(),
+    body: text().notNull(),
+    status: messageStatus().notNull().default('queued'),
+    attempts: integer().notNull().default(0),
+    nextAttemptAt: timestamp({ withTimezone: true }),
+    lockedAt: timestamp({ withTimezone: true }),
+    providerMessageId: text(),
+    error: text(),
+    sentAt: timestamp({ withTimezone: true }),
+    deliveredAt: timestamp({ withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    // At most one message per enrolment step, however often the planner runs.
+    uniqueIndex('messages_enrollment_step_key').on(t.enrollmentId, t.stepId),
+    uniqueIndex('messages_provider_message_id_key').on(t.providerMessageId),
+    index('messages_dispatch_idx')
+      .on(t.channel, t.nextAttemptAt)
+      .where(sql`${t.status} = 'queued'`),
+    index('messages_lead_idx').on(t.leadId),
+    index('messages_created_at_idx').on(t.createdAt.desc()),
   ],
 );

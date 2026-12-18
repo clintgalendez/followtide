@@ -87,3 +87,11 @@ export type SequenceUpdate = z.infer<typeof sequenceUpdateSchema>;
 export const sequenceListQuerySchema = z.object({
   status: z.enum(sequenceStatuses).optional(),
 });
+
+export const enrollmentInputSchema = z.strictObject({
+  leadIds: z
+    .array(z.uuid())
+    .min(1, 'Choose at least one lead')
+    .max(1000, 'Enrol at most 1,000 leads at a time')
+    .transform((ids) => [...new Set(ids)]),
+});

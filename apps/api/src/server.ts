@@ -12,7 +12,7 @@ try {
 }
 
 const { db, pool } = createDatabase(config.DATABASE_URL);
-const app = buildApp({ config, db });
+const app = buildApp({ config, db, now: () => new Date() });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

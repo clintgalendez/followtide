@@ -22,3 +22,6 @@ All notable changes to this project are documented here. The format follows
 - Sequences of email and SMS steps with delays, templates with `{{variable|fallback}}`
   placeholders validated on save, per-sequence send windows, and SMS segment estimation for GSM-7
   and UCS-2.
+- Enrolment of up to 1,000 leads at a time with skip reasons, a planner that turns due steps into
+  queued messages inside each lead's local send window (daylight-saving aware), and automatic
+  stops when a lead replies, books a meeting, is disqualified, or the sequence is archived.
