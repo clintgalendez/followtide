@@ -4,6 +4,7 @@ export { maxImportBytes, maxImportRows, parseLeadCsv } from './csv-import.ts';
 export type { LeadCsvParseResult, ParsedCsvRow, RejectedCsvRow } from './csv-import.ts';
 export {
   finishedLeadStatuses,
+  formatPhone,
   isFinishedLeadStatus,
   isPhoneCountry,
   leadInputSchema,

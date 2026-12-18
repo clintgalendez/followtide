@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
-    "libphonenumber-js": "^1.13.19"
+    "libphonenumber-js": "^1.13.19",
+    "zod": "^4.6.7"
   }
 }

@@ -44,6 +44,11 @@ export const tagSchema = z
   .regex(/^[a-z0-9][a-z0-9 _-]*$/, 'Use letters, numbers, spaces, hyphens or underscores');
 
 /** Parses a phone number in any common format and returns it in E.164, e.g. `+639171234567`. */
+/** A stored E.164 number in international format for display, such as +1 202 555 0143. */
+export function formatPhone(e164: string): string {
+  return parsePhoneNumberFromString(e164)?.formatInternational() ?? e164;
+}
+
 export function normalizePhone(value: string, defaultCountry: CountryCode): string | undefined {
   const parsed = parsePhoneNumberFromString(value, defaultCountry);
   return parsed?.isValid() ? parsed.number : undefined;
@@ -51,7 +56,12 @@ export function normalizePhone(value: string, defaultCountry: CountryCode): stri
 
 function leadFields(defaultCountry: CountryCode) {
   return {
-    firstName: z.string().trim().min(1, 'First name is required').max(100),
+    // The same message whether the field is missing or blank.
+    firstName: z
+      .string({ error: 'Enter a first name' })
+      .trim()
+      .min(1, 'Enter a first name')
+      .max(100),
     lastName: optionalText(100),
     email: z.preprocess(
       blankToUndefined,
@@ -98,12 +108,15 @@ function leadFields(defaultCountry: CountryCode) {
 
 /** Input for creating a lead. Phone numbers without a country code are read as `defaultCountry`. */
 export function leadInputSchema(defaultCountry: CountryCode) {
-  return z
-    .object(leadFields(defaultCountry))
-    .refine((lead) => lead.email !== undefined || lead.phone !== undefined, {
-      error: 'Provide an email address or a phone number',
-      path: ['email'],
-    });
+  const base = z.object(leadFields(defaultCountry));
+  const contact = base.pick({ email: true, phone: true });
+  return base.refine((lead) => lead.email !== undefined || lead.phone !== undefined, {
+    error: 'Provide an email address or a phone number',
+    path: ['email'],
+    // Report a missing contact alongside other problems (such as a missing first name), so the
+    // form shows everything at once. It is skipped only when email or phone is itself invalid.
+    when: (payload) => contact.safeParse(payload.value).success,
+  });
 }
 export type LeadInput = z.infer<ReturnType<typeof leadInputSchema>>;
 

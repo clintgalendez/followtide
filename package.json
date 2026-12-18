@@ -14,6 +14,8 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @followtide/api",
+    "dev:worker": "npm run dev:worker -w @followtide/api",
+    "dev:web": "npm run dev -w @followtide/web",
     "migrate": "npm run migrate -w @followtide/api",
     "lint": "eslint .",
     "format": "prettier --write .",

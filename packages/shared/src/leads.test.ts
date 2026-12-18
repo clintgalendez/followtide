@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { leadInputSchema, leadListQuerySchema, leadUpdateSchema, normalizePhone } from './leads.ts';
+import {
+  formatPhone,
+  leadInputSchema,
+  leadListQuerySchema,
+  leadUpdateSchema,
+  normalizePhone,
+} from './leads.ts';
 
 const schema = leadInputSchema('PH');
 
@@ -24,6 +30,21 @@ describe('normalizePhone', () => {
 });
 
 describe('leadInputSchema', () => {
+  it('reports a missing contact together with other problems', () => {
+    const result = leadInputSchema('PH').safeParse({ lastName: 'Reyes' });
+    expect(result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
+      ['firstName', 'Enter a first name'],
+      ['email', 'Provide an email address or a phone number'],
+    ]);
+  });
+
+  it('does not add a missing-contact error on top of an invalid email', () => {
+    const result = leadInputSchema('PH').safeParse({ firstName: 'Ana', email: 'not-an-email' });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'Enter a valid email address',
+    ]);
+  });
+
   it('normalises contact details', () => {
     const lead = schema.parse({
       firstName: '  Ana ',
@@ -94,5 +115,13 @@ describe('leadListQuerySchema', () => {
 
   it('caps the page size', () => {
     expect(leadListQuerySchema.safeParse({ pageSize: '1000' }).success).toBe(false);
+  });
+});
+
+describe('formatPhone', () => {
+  it('formats stored numbers for reading', () => {
+    expect(formatPhone('+12025550143')).toBe('+1 202 555 0143');
+    expect(formatPhone('+639171234567')).toBe('+63 917 123 4567');
+    expect(formatPhone('not a number')).toBe('not a number');
   });
 });

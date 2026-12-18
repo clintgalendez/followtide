@@ -58,7 +58,7 @@ describe('parseLeadCsv', () => {
     );
     expect(result.rows.map((r) => r.lead.firstName)).toEqual(['Ana']);
     expect(result.rejected).toEqual([
-      { line: 3, errors: ['First name: Invalid input: expected string, received undefined'] },
+      { line: 3, errors: ['First name: Enter a first name'] },
       {
         line: 4,
         errors: [
