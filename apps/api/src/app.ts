@@ -4,12 +4,15 @@ import type { Config } from './config.ts';
 import type { Database } from './db/client.ts';
 import { errorHandler, notFoundHandler } from './http/errors.ts';
 import { healthRoutes } from './http/health.ts';
+import { enrollmentRoutes } from './enrollments/routes.ts';
 import { leadRoutes } from './leads/routes.ts';
 import { sequenceRoutes } from './sequences/routes.ts';
 
 export interface AppDependencies {
   config: Config;
   db: Database;
+  /** Current time; injectable so scheduling can be tested at fixed instants. */
+  now: () => Date;
 }
 
 export function buildApp(
@@ -40,6 +43,7 @@ export function buildApp(
   healthRoutes(app, deps.db);
   leadRoutes(app, deps);
   sequenceRoutes(app, deps);
+  enrollmentRoutes(app, deps);
 
   return app;
 }

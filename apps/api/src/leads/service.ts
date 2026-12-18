@@ -1,15 +1,17 @@
-import type {
-  Lead,
-  LeadDetail,
-  LeadInput,
-  LeadListQuery,
-  LeadUpdate,
-  Page,
+import {
+  isFinishedLeadStatus,
+  type Lead,
+  type LeadDetail,
+  type LeadInput,
+  type LeadListQuery,
+  type LeadUpdate,
+  type Page,
 } from '@followtide/shared';
 import { and, arrayContains, count, desc, eq, ilike, or, type SQL, sql } from 'drizzle-orm';
 import { type Executor, single } from '../db/client.ts';
 import { violatedUniqueConstraint } from '../db/errors.ts';
 import { activities, leads } from '../db/schema.ts';
+import { enrollmentsForLead, stopEnrollments } from '../enrollments/service.ts';
 import { AppError, notFound } from '../http/errors.ts';
 
 type LeadRow = typeof leads.$inferSelect;
@@ -116,6 +118,7 @@ export async function getLead(db: Executor, id: string): Promise<LeadDetail> {
     .limit(100);
   return {
     ...toLead(row),
+    enrollments: await enrollmentsForLead(db, id),
     activities: timeline.map((a) => ({
       id: a.id,
       type: a.type,
@@ -157,6 +160,7 @@ export async function updateLead(db: Executor, id: string, patch: LeadUpdate): P
           type: 'status_changed',
           detail: { from: current.status, to: status },
         });
+        if (isFinishedLeadStatus(status)) await stopEnrollments(tx, { leadId: id }, status);
       }
       if (Object.keys(fields).length > 0) {
         await tx

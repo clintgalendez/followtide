@@ -32,6 +32,10 @@ export function useTestDatabase() {
   return { db, pool, reset };
 }
 
-export function createTestApp(db: ReturnType<typeof useTestDatabase>['db'], config = testConfig) {
-  return buildApp({ config, db }, { logger: false });
+export function createTestApp(
+  db: ReturnType<typeof useTestDatabase>['db'],
+  config = testConfig,
+  now: () => Date = () => new Date(),
+) {
+  return buildApp({ config, db, now }, { logger: false });
 }
