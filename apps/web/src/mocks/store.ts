@@ -1,0 +1,45 @@
+import type { Activity, ActivityType, Lead } from '@followtide/shared';
+
+export type StoredActivity = Activity & { leadId: string };
+
+/** In-memory stand-in for the API's database, used by tests and the static demo. */
+export interface MockStore {
+  leads: Lead[];
+  activities: StoredActivity[];
+}
+
+export const emptyStore = (): MockStore => ({ leads: [], activities: [] });
+
+let nextId = 1;
+/** UUID-shaped ids that are stable from run to run. */
+export const mockId = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`;
+
+export function addActivity(
+  store: MockStore,
+  leadId: string,
+  type: ActivityType,
+  detail: Activity['detail'] = {},
+  occurredAt = new Date().toISOString(),
+) {
+  store.activities.unshift({ id: mockId(), leadId, type, detail, occurredAt });
+}
+
+export function buildLead(fields: Partial<Lead> & Pick<Lead, 'firstName'>): Lead {
+  const now = new Date().toISOString();
+  return {
+    id: mockId(),
+    lastName: null,
+    email: null,
+    phone: null,
+    company: null,
+    timeZone: 'Asia/Manila',
+    tags: [],
+    status: 'new',
+    source: 'manual',
+    emailUnsubscribedAt: null,
+    smsOptedOutAt: null,
+    createdAt: now,
+    updatedAt: now,
+    ...fields,
+  };
+}
