@@ -16,11 +16,15 @@ export const leadStatuses = [
 export type LeadStatus = (typeof leadStatuses)[number];
 
 /** Statuses that mean the lead should no longer receive automated outreach. */
-export const finishedLeadStatuses: readonly LeadStatus[] = [
+export const finishedLeadStatuses = [
   'replied',
   'meeting_booked',
   'disqualified',
-];
+] as const satisfies readonly LeadStatus[];
+export type FinishedLeadStatus = (typeof finishedLeadStatuses)[number];
+
+export const isFinishedLeadStatus = (status: LeadStatus): status is FinishedLeadStatus =>
+  (finishedLeadStatuses as readonly LeadStatus[]).includes(status);
 
 export const isPhoneCountry = (value: string): value is CountryCode => isSupportedCountry(value);
 

@@ -4,6 +4,7 @@ export { maxImportBytes, maxImportRows, parseLeadCsv } from './csv-import.ts';
 export type { LeadCsvParseResult, ParsedCsvRow, RejectedCsvRow } from './csv-import.ts';
 export {
   finishedLeadStatuses,
+  isFinishedLeadStatus,
   isPhoneCountry,
   leadInputSchema,
   leadListQuerySchema,
@@ -12,10 +13,17 @@ export {
   normalizePhone,
   tagSchema,
 } from './leads.ts';
-export type { LeadInput, LeadListQuery, LeadStatus, LeadUpdate } from './leads.ts';
+export type {
+  FinishedLeadStatus,
+  LeadInput,
+  LeadListQuery,
+  LeadStatus,
+  LeadUpdate,
+} from './leads.ts';
 export {
   channels,
   defaultSendWindow,
+  enrollmentInputSchema,
   maxStepDelayMinutes,
   maxSteps,
   sendWindowSchema,
@@ -44,13 +52,18 @@ export {
 } from './templates.ts';
 export type { TemplateValues, TemplateVariable } from './templates.ts';
 export { isValidTimeZone } from './time-zone.ts';
-export { activityTypes } from './types.ts';
+export { activityTypes, enrollmentStatuses, messageStatuses } from './types.ts';
 export type {
   Activity,
   ActivityType,
+  Enrollment,
+  EnrollmentResult,
+  EnrollmentSkipReason,
+  EnrollmentStatus,
   ImportResult,
   Lead,
   LeadDetail,
+  MessageStatus,
   Page,
   Sequence,
   SequenceStep,

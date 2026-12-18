@@ -32,6 +32,10 @@ export const activityTypes = [
   'lead_imported',
   'lead_updated',
   'status_changed',
+  'enrolled',
+  'step_skipped',
+  'enrollment_completed',
+  'enrollment_stopped',
 ] as const;
 export type ActivityType = (typeof activityTypes)[number];
 
@@ -42,9 +46,43 @@ export interface Activity {
   occurredAt: string;
 }
 
+export const enrollmentStatuses = ['active', 'completed', 'stopped'] as const;
+export type EnrollmentStatus = (typeof enrollmentStatuses)[number];
+
+export interface Enrollment {
+  id: string;
+  sequenceId: string;
+  sequenceName: string;
+  status: EnrollmentStatus;
+  /** Position of the next step to send. */
+  nextStep: number;
+  nextRunAt: string | null;
+  stopReason: string | null;
+  createdAt: string;
+}
+
 export interface LeadDetail extends Lead {
+  enrollments: Enrollment[];
   activities: Activity[];
 }
+
+export interface EnrollmentResult {
+  enrolled: number;
+  skipped: { leadId: string; reason: EnrollmentSkipReason }[];
+}
+export type EnrollmentSkipReason =
+  'not_found' | 'already_enrolled' | 'lead_finished' | 'no_reachable_channel';
+
+export const messageStatuses = [
+  'queued',
+  'sending',
+  'sent',
+  'delivered',
+  'failed',
+  'cancelled',
+  'skipped',
+] as const;
+export type MessageStatus = (typeof messageStatuses)[number];
 
 export interface ImportResult {
   dryRun: boolean;
@@ -75,6 +113,7 @@ export interface Sequence {
   status: SequenceStatus;
   sendWindow: SendWindow;
   steps: SequenceStep[];
+  enrollmentCounts: Record<EnrollmentStatus, number>;
   createdAt: string;
   updatedAt: string;
 }
