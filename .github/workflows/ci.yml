@@ -52,6 +52,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Check that the production build has no demo or mock code
+        run: |
+          if grep -rlE 'mockServiceWorker|Bayanihan Foods' apps/web/dist; then
+            echo 'Demo or mock code found in the production build' && exit 1
+          fi
 
   # The product end to end in Chromium: real API, worker and production web build, with
   # PostgreSQL and Mailpit as services. Includes the axe and keyboard checks.
