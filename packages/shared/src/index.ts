@@ -54,6 +54,8 @@ export {
 export type { TemplateValues, TemplateVariable } from './templates.ts';
 export { inviteOutcomes, meetingInputSchema } from './meetings.ts';
 export type { BookedMeeting, InviteOutcome, MeetingInput } from './meetings.ts';
+export { messageListQuerySchema } from './reporting.ts';
+export type { MessageListItem, MessageListQuery, Stats } from './reporting.ts';
 export { isValidTimeZone } from './time-zone.ts';
 export { activityTypes, enrollmentStatuses, messageStatuses } from './types.ts';
 export type {

@@ -9,6 +9,7 @@ import { enrollmentRoutes } from './enrollments/routes.ts';
 import { leadRoutes } from './leads/routes.ts';
 import { meetingRoutes } from './meetings/routes.ts';
 import type { MeetingProvider } from './providers/meetings.ts';
+import { reportingRoutes } from './reporting/routes.ts';
 import { sequenceRoutes } from './sequences/routes.ts';
 import { twilioWebhookRoutes } from './webhooks/twilio.ts';
 
@@ -59,6 +60,7 @@ export function buildApp(
   sequenceRoutes(app, deps);
   enrollmentRoutes(app, deps);
   meetingRoutes(app, deps);
+  reportingRoutes(app, deps);
   twilioWebhookRoutes(app, deps);
   unsubscribeRoutes(app, deps);
 
