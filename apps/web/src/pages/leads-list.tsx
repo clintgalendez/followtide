@@ -301,7 +301,11 @@ function EnrolForm({
     );
   }
 
-  if (sequences.isSuccess && options.length === 0) {
+  if (sequences.isPending) return <Loading label="Loading sequences" />;
+  if (sequences.isError) {
+    return <QueryError error={sequences.error} onRetry={() => void sequences.refetch()} />;
+  }
+  if (options.length === 0) {
     return (
       <p className="hint">
         <Link to="/sequences/new">Create a sequence</Link> to enrol these leads.
