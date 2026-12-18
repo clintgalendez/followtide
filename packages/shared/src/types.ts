@@ -42,6 +42,7 @@ export const activityTypes = [
   'sms_opted_in',
   'email_unsubscribed',
   'replied',
+  'meeting_booked',
 ] as const;
 export type ActivityType = (typeof activityTypes)[number];
 
