@@ -16,3 +16,4 @@ downsides we accepted. All records below are accepted unless marked otherwise.
 10. [Consent and opt-out handling](0010-consent-and-opt-out-handling.md)
 11. [One-command stack with demo data](0011-one-command-stack-with-demo-data.md)
 12. [Static demo with Mock Service Worker](0012-static-demo-with-mock-service-worker.md)
+13. [No built-in authentication in 1.0](0013-no-built-in-authentication-in-1-0.md)
