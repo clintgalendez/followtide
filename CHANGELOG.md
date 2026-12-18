@@ -35,3 +35,12 @@ All notable changes to this project are documented here. The format follows
 - Meetings: book a Zoom call from a lead (Server-to-Server OAuth with token caching), which marks
   the lead `meeting_booked`, stops their sequences and queues an invite email with the join link
   shown in the lead's time zone. A fake provider is used when Zoom is not configured.
+- Web app (React, Vite, React Router, TanStack Query): leads list with search, status and tag
+  filters, pagination and multi-select; lead detail with consent, status and activity timeline;
+  an add-lead form with an error summary linked to each field; and CSV import with a dry-run
+  preview of rejected rows before anything is saved.
+
+### Fixed
+
+- `@followtide/shared` now declares its `zod` dependency instead of relying on hoisting.
+- Creating a lead reports a missing email or phone together with other problems, not after them.
