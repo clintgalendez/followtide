@@ -57,7 +57,18 @@ export function Layout() {
           <nav aria-label="Main">
             <ul className="nav-list">
               <li>
+                <NavLink to="/" end>
+                  Overview
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/leads">Leads</NavLink>
+              </li>
+              <li>
+                <NavLink to="/sequences">Sequences</NavLink>
+              </li>
+              <li>
+                <NavLink to="/messages">Messages</NavLink>
               </li>
             </ul>
           </nav>

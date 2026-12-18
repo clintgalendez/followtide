@@ -21,7 +21,7 @@ interface ControlProps {
 interface FieldProps {
   id: string;
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   error?: string | undefined;
   children: (control: ControlProps) => ReactNode;
 }

@@ -1,4 +1,4 @@
-import type { Activity, Channel, LeadStatus } from '@followtide/shared';
+import type { Activity, Channel, LeadStatus, MessageStatus, SendWindow } from '@followtide/shared';
 
 export const statusLabels: Record<LeadStatus, string> = {
   new: 'New',
@@ -79,4 +79,56 @@ export function describeActivity({ type, detail }: Activity): string {
     case 'meeting_booked':
       return `Meeting booked: ${text(detail.topic)} on ${formatDateTime(text(detail.startTime))}`;
   }
+}
+
+export const messageStatusLabels: Record<MessageStatus, string> = {
+  queued: 'Queued',
+  sending: 'Sending',
+  sent: 'Sent',
+  delivered: 'Delivered',
+  failed: 'Failed',
+  cancelled: 'Cancelled',
+  skipped: 'Skipped',
+};
+
+/** ISO weekday numbers (1 = Monday) to names. */
+export const weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+
+/** "Immediately", "2 hours", "3 days", or "1 day 4 hours" for a step delay. */
+export function formatDelay(minutes: number): string {
+  if (minutes === 0) return 'Immediately';
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const rest = minutes % 60;
+  return [
+    days && plural(days, 'day'),
+    hours && plural(hours, 'hour'),
+    rest && plural(rest, 'minute'),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** Minutes after midnight as HH:MM, with 1440 shown as 24:00. */
+export const formatMinute = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+export function formatSendWindow({ days, startMinute, endMinute }: SendWindow): string {
+  const dayNames =
+    days.join(',') === '1,2,3,4,5'
+      ? 'Weekdays'
+      : days.length === 7
+        ? 'Every day'
+        : days.map((day) => weekdays[day - 1]?.slice(0, 3)).join(', ');
+  return `${dayNames}, ${formatMinute(startMinute)}–${formatMinute(endMinute)} in each lead’s time zone`;
 }
