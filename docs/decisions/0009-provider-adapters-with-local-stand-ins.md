@@ -19,6 +19,9 @@ run in production.
 - SMS uses Twilio when `SMS_PROVIDER=twilio`, and otherwise a log-only sender that records a masked
   number and the length. The log sender is chosen explicitly; it is never a silent fallback when
   Twilio settings are missing, because the configuration check rejects that combination.
+- Meetings use Zoom when `MEETING_PROVIDER=zoom`, and otherwise a fake provider that returns
+  `meetings.example.com` join links. Booking calls the provider before touching the database, so a
+  provider failure (reported as 502) leaves the lead unchanged.
 - Twilio and Zoom clients are thin `fetch` wrappers rather than the official SDKs. We need one or
   two endpoints from each; a small client makes the HTTP contract visible in the code, and is
   tested against a local HTTP stub that asserts the exact request (path, auth header, form fields).
