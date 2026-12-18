@@ -10,8 +10,16 @@ export const testConfig: Config = {
   HOST: '127.0.0.1',
   PORT: 0,
   DATABASE_URL: testDatabaseUrl,
+  PUBLIC_BASE_URL: 'https://followtide.test',
   DEFAULT_TIMEZONE: 'Asia/Manila',
   DEFAULT_PHONE_COUNTRY: 'PH',
+  SMTP_URL: process.env.TEST_SMTP_URL ?? 'smtp://localhost:1025',
+  EMAIL_FROM: 'Followtide Test <outreach@example.com>',
+  SMS_PROVIDER: 'log',
+  EMAIL_RATE_PER_MINUTE: 60,
+  SMS_RATE_PER_MINUTE: 30,
+  MAX_SEND_ATTEMPTS: 3,
+  WORKER_POLL_INTERVAL_MS: 1_000,
 };
 
 /** One pool per test file, closed when the file finishes. */
