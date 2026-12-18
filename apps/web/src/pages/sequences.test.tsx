@@ -1,5 +1,7 @@
 import { screen, within } from '@testing-library/react';
+import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { error } from '../mocks/responses.ts';
 import { emptyStore } from '../mocks/store.ts';
 import { addLead, addSequence } from '../test/fixtures.ts';
 import { renderApp } from '../test/render.tsx';
@@ -16,7 +18,7 @@ describe('Enrolling from the leads list', () => {
     await user.click(
       await screen.findByRole('checkbox', { name: 'Select all leads on this page' }),
     );
-    expect(screen.getByRole('combobox', { name: 'Sequence' })).toHaveDisplayValue(
+    expect(await screen.findByRole('combobox', { name: 'Sequence' })).toHaveDisplayValue(
       'Webinar follow-up',
     );
     await user.click(screen.getByRole('button', { name: 'Enrol 3 leads' }));
@@ -33,6 +35,23 @@ describe('Enrolling from the leads list', () => {
       subject: 'Hi Ana',
       status: 'queued',
     });
+  });
+
+  it('explains when the sequences cannot be loaded, instead of offering a form that cannot work', async () => {
+    const store = emptyStore();
+    addLead(store, { firstName: 'Ana' });
+    addSequence(store);
+    const { user } = renderApp('/leads', store, [
+      http.get('/api/sequences', () => error(500, 'internal', 'Something went wrong on our side'), {
+        once: true,
+      }),
+    ]);
+    await user.click(await screen.findByRole('checkbox', { name: 'Select Ana' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong on our side');
+    expect(screen.queryByRole('button', { name: /^Enrol/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'Enrol 1 lead' })).toBeInTheDocument();
   });
 
   it('points to creating a sequence when there is none', async () => {
