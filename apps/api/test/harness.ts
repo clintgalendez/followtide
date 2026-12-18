@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { unsubscribeLinks } from '../src/compliance/unsubscribe-token.ts';
+import { createFakeMeetingProvider, type MeetingProvider } from '../src/providers/meetings.ts';
 import type { Config } from '../src/config.ts';
 import { createDatabase } from '../src/db/client.ts';
 import { testDatabaseUrl } from './database-url.ts';
@@ -18,6 +19,7 @@ export const testConfig: Config = {
   SMTP_URL: process.env.TEST_SMTP_URL ?? 'smtp://localhost:1025',
   EMAIL_FROM: 'Followtide Test <outreach@example.com>',
   SMS_PROVIDER: 'log',
+  MEETING_PROVIDER: 'fake',
   EMAIL_RATE_PER_MINUTE: 60,
   SMS_RATE_PER_MINUTE: 30,
   MAX_SEND_ATTEMPTS: 3,
@@ -51,6 +53,7 @@ export function createTestApp(
   db: ReturnType<typeof useTestDatabase>['db'],
   config = testConfig,
   now: () => Date = () => new Date(),
+  meetings: MeetingProvider = createFakeMeetingProvider(),
 ) {
-  return buildApp({ config, db, now }, { logger: false });
+  return buildApp({ config, db, now, meetings }, { logger: false });
 }
