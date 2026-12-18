@@ -1,6 +1,6 @@
 {
   "name": "@followtide/api",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "HTTP API and background worker.",
   "type": "module",
@@ -16,7 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@followtide/shared": "^0.0.0",
+    "@followtide/shared": "^1.0.0",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "nodemailer": "^10.6.7",

@@ -1,6 +1,6 @@
 {
   "name": "@followtide/web",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@followtide/shared": "^0.0.0",
+    "@followtide/shared": "^1.0.0",
     "@tanstack/react-query": "^5.108.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
