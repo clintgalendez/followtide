@@ -17,6 +17,7 @@
     "dev:worker": "npm run dev:worker -w @followtide/api",
     "dev:web": "npm run dev -w @followtide/web",
     "migrate": "npm run migrate -w @followtide/api",
+    "seed": "npm run seed -w @followtide/api",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
