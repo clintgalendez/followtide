@@ -45,12 +45,15 @@ const template = (max: number) =>
     .string()
     .trim()
     .min(1, 'Required')
-    .max(max)
+    .max(max, `Keep this under ${max.toLocaleString('en-US')} characters`)
     .superRefine((value, ctx) => {
       for (const message of templateProblems(value)) ctx.addIssue({ code: 'custom', message });
     });
 
-const delayMinutes = z.int().min(0).max(maxStepDelayMinutes, 'Delays are limited to 60 days');
+const delayMinutes = z
+  .int({ error: 'Enter the delay as a whole number' })
+  .min(0, 'The delay cannot be negative')
+  .max(maxStepDelayMinutes, 'Delays are limited to 60 days');
 
 export const sequenceStepInputSchema = z.discriminatedUnion('channel', [
   z.strictObject({
