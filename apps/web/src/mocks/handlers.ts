@@ -1,5 +1,4 @@
 import {
-  type ApiErrorBody,
   type ImportResult,
   type Lead,
   type LeadDetail,
@@ -11,31 +10,10 @@ import {
 } from '@followtide/shared';
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
+import { error, invalid } from './responses.ts';
 import { addActivity, buildLead, type MockStore } from './store.ts';
 
 const defaultCountry = 'PH';
-
-// Typed as a plain Response so handlers can also return their success types.
-const error = (
-  status: number,
-  code: string,
-  message: string,
-  issues?: ApiErrorBody['error']['issues'],
-): Response =>
-  HttpResponse.json(
-    { error: { code, message, ...(issues && { issues }) } } satisfies ApiErrorBody,
-    {
-      status,
-    },
-  );
-
-const invalid = (zodError: z.ZodError) =>
-  error(
-    400,
-    'validation_failed',
-    'Request validation failed',
-    zodError.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
-  );
 
 function duplicateOf(
   store: MockStore,
@@ -60,7 +38,20 @@ function duplicateOf(
 
 const detailOf = (store: MockStore, lead: Lead): LeadDetail => ({
   ...lead,
-  enrollments: [],
+  enrollments: store.enrollments
+    .filter((enrollment) => enrollment.leadId === lead.id)
+    .map(
+      ({ id, sequenceId, sequenceName, status, nextStep, nextRunAt, stopReason, createdAt }) => ({
+        id,
+        sequenceId,
+        sequenceName,
+        status,
+        nextStep,
+        nextRunAt,
+        stopReason,
+        createdAt,
+      }),
+    ),
   activities: store.activities
     .filter((activity) => activity.leadId === lead.id)
     .map(({ id, type, detail, occurredAt }) => ({ id, type, detail, occurredAt })),
