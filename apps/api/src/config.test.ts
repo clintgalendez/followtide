@@ -10,6 +10,8 @@ describe('loadConfig', () => {
       HOST: '127.0.0.1',
       PORT: 3000,
       DATABASE_URL: valid.DATABASE_URL,
+      DEFAULT_TIMEZONE: 'Asia/Manila',
+      DEFAULT_PHONE_COUNTRY: 'PH',
     });
   });
 
@@ -30,6 +32,12 @@ describe('loadConfig', () => {
     expect(problems.join('\n')).toMatch(/DATABASE_URL: must be a postgres:\/\/ URL/);
     expect(problems.join('\n')).toMatch(/PORT:/);
     expect(problems.join('\n')).toMatch(/LOG_LEVEL:/);
+  });
+
+  it('validates regional defaults', () => {
+    expect(loadConfig({ ...valid, DEFAULT_PHONE_COUNTRY: 'au' }).DEFAULT_PHONE_COUNTRY).toBe('AU');
+    expect(() => loadConfig({ ...valid, DEFAULT_PHONE_COUNTRY: 'XX' })).toThrow(/two-letter/);
+    expect(() => loadConfig({ ...valid, DEFAULT_TIMEZONE: 'Manila' })).toThrow(/IANA/);
   });
 
   it('rejects a missing database URL', () => {

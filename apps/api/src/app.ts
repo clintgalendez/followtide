@@ -4,6 +4,7 @@ import type { Config } from './config.ts';
 import type { Database } from './db/client.ts';
 import { errorHandler, notFoundHandler } from './http/errors.ts';
 import { healthRoutes } from './http/health.ts';
+import { leadRoutes } from './leads/routes.ts';
 
 export interface AppDependencies {
   config: Config;
@@ -36,6 +37,7 @@ export function buildApp(
   app.setNotFoundHandler(notFoundHandler);
 
   healthRoutes(app, deps.db);
+  leadRoutes(app, deps);
 
   return app;
 }
