@@ -54,6 +54,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Enrolling from the leads list says when sequences are loading, and shows an error with a retry
+  button if they cannot be loaded, instead of a form that silently does nothing.
 - The lead list says "Showing 1 lead" instead of "Showing 1–1 of 1 leads".
 - The in-memory API used by tests and the demo now gives imported leads an empty tag list and
   stops enrolments when a lead's status is set to replied, meeting booked or disqualified, as the
