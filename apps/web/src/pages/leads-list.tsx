@@ -1,8 +1,10 @@
 import { formatPhone, type Lead, type LeadStatus, leadStatuses } from '@followtide/shared';
 import { type SubmitEvent, useState } from 'react';
+import type { EnrollmentResult, EnrollmentSkipReason } from '@followtide/shared';
 import { Link, useSearchParams } from 'react-router';
 import { useLeads } from '../api/leads.ts';
-import { Loading, QueryError, StatusBadge } from '../components/feedback.tsx';
+import { useEnroll, useSequences } from '../api/sequences.ts';
+import { errorMessage, Loading, QueryError, StatusBadge } from '../components/feedback.tsx';
 import { usePageTitle } from '../components/layout.tsx';
 import { Pagination } from '../components/pagination.tsx';
 import { formatDate, fullName, statusLabels } from '../format.ts';
@@ -105,6 +107,7 @@ interface LeadResultsProps {
 
 function LeadResults({ items, total, page, pageSize, filtered }: LeadResultsProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [enrolled, setEnrolled] = useState('');
   const first = (page - 1) * pageSize + 1;
   const last = first + items.length - 1;
   const selectedOnPage = items.filter((lead) => selected.has(lead.id)).length;
@@ -135,6 +138,15 @@ function LeadResults({ items, total, page, pageSize, filtered }: LeadResultsProp
           {selected.size > 0 ? `${selected.size} selected` : ''}
         </p>
         {selected.size > 0 && (
+          <EnrolForm
+            leadIds={[...selected]}
+            onEnrolled={(summary) => {
+              setEnrolled(summary);
+              setSelected(new Set());
+            }}
+          />
+        )}
+        {selected.size > 0 && (
           <button
             type="button"
             className="button button-secondary"
@@ -146,6 +158,10 @@ function LeadResults({ items, total, page, pageSize, filtered }: LeadResultsProp
           </button>
         )}
       </div>
+      {/* Always rendered, so screen readers announce the result when it appears. */}
+      <p role="status" className="form-status">
+        {enrolled}
+      </p>
       {total === 0 ? (
         <p>
           {filtered ? (
@@ -235,5 +251,83 @@ function LeadResults({ items, total, page, pageSize, filtered }: LeadResultsProp
         </>
       )}
     </>
+  );
+}
+
+const skipReasons: Record<EnrollmentSkipReason, string> = {
+  already_enrolled: 'already in this sequence',
+  lead_finished: 'replied, booked a meeting or was disqualified',
+  no_reachable_channel: 'cannot be reached on any channel the sequence uses',
+  not_found: 'no longer exist',
+};
+
+function enrolmentSummary({ enrolled, skipped }: EnrollmentResult, sequenceName: string) {
+  const parts = [`Enrolled ${enrolled} ${enrolled === 1 ? 'lead' : 'leads'} in “${sequenceName}”.`];
+  if (skipped.length > 0) {
+    const byReason = new Map<EnrollmentSkipReason, number>();
+    for (const { reason } of skipped) byReason.set(reason, (byReason.get(reason) ?? 0) + 1);
+    const reasons = [...byReason].map(([reason, total]) => `${total} ${skipReasons[reason]}`);
+    parts.push(`Skipped ${skipped.length}: ${reasons.join('; ')}.`);
+  }
+  return parts.join(' ');
+}
+
+/** Enrols the selected leads in an active sequence and reports who was skipped and why. */
+function EnrolForm({
+  leadIds,
+  onEnrolled,
+}: {
+  leadIds: string[];
+  onEnrolled: (summary: string) => void;
+}) {
+  const sequences = useSequences('active');
+  const enroll = useEnroll();
+  const options = sequences.data ?? [];
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const sequenceId = new FormData(event.currentTarget).get('sequence');
+    const sequence = options.find((candidate) => candidate.id === sequenceId);
+    if (!sequence || enroll.isPending) return;
+    enroll.mutate(
+      { sequenceId: sequence.id, leadIds },
+      {
+        onSuccess: (outcome) => {
+          onEnrolled(enrolmentSummary(outcome, sequence.name));
+        },
+      },
+    );
+  }
+
+  if (sequences.isSuccess && options.length === 0) {
+    return (
+      <p className="hint">
+        <Link to="/sequences/new">Create a sequence</Link> to enrol these leads.
+      </p>
+    );
+  }
+  return (
+    <form className="inline-form enrol-form" onSubmit={submit}>
+      <div className="field">
+        <label htmlFor="enrol-sequence">Sequence</label>
+        <select id="enrol-sequence" name="sequence">
+          {options.map((sequence) => (
+            <option key={sequence.id} value={sequence.id}>
+              {sequence.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <button type="submit" className="button">
+        {enroll.isPending
+          ? 'Enrolling…'
+          : `Enrol ${leadIds.length} ${leadIds.length === 1 ? 'lead' : 'leads'}`}
+      </button>
+      {enroll.isError && (
+        <p role="alert" className="error-message">
+          {errorMessage(enroll.error)}
+        </p>
+      )}
+    </form>
   );
 }
