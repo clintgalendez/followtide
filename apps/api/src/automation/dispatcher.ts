@@ -1,12 +1,14 @@
 import { type Channel, channels, isFinishedLeadStatus } from '@followtide/shared';
 import { and, asc, count, eq, gt, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import type { Logger } from 'pino';
+import { optOutOfSms } from '../compliance/actions.ts';
+import type { MessageLinks } from '../compliance/unsubscribe-token.ts';
 import type { Database } from '../db/client.ts';
 import { activities, enrollments, leads, messages } from '../db/schema.ts';
-import { stopEnrollments } from '../enrollments/service.ts';
 import { DeliveryError } from '../providers/delivery.ts';
 import type { Senders } from '../providers/index.ts';
 import { retryDelayMs } from './backoff.ts';
+import { unsubscribeHeaders } from './compose.ts';
 import { unreachableReason } from './consent.ts';
 
 type MessageRow = typeof messages.$inferSelect;
@@ -15,6 +17,7 @@ export type DispatchResult = Record<Outcome, number>;
 
 export interface DispatchOptions {
   senders: Senders;
+  links: MessageLinks;
   ratePerMinute: Record<Channel, number>;
   maxAttempts: number;
   log: Logger;
@@ -93,6 +96,7 @@ async function deliver(
             to: message.toAddress,
             subject: message.subject ?? '',
             text: message.body,
+            headers: unsubscribeHeaders(options.links.unsubscribeUrl(lead.id)),
           })
         : await options.senders.sms.send({ to: message.toAddress, body: message.body });
 
@@ -160,15 +164,7 @@ async function deliver(
         detail: { messageId: message.id, channel: message.channel, error: failure.message },
       });
       // Twilio 21610: the recipient replied STOP to the carrier, so they have opted out.
-      if (failure.code === 'twilio_21610') {
-        await tx.update(leads).set({ smsOptedOutAt: now }).where(eq(leads.id, lead.id));
-        await tx.insert(activities).values({
-          leadId: lead.id,
-          type: 'sms_opted_out',
-          detail: { source: 'twilio_21610' },
-        });
-        await stopEnrollments(tx, { leadId: lead.id }, 'sms_opted_out');
-      }
+      if (failure.code === 'twilio_21610') await optOutOfSms(tx, lead.id, 'twilio_21610', now);
     });
     return 'failed';
   }

@@ -10,6 +10,7 @@ import {
   sequences,
 } from '../db/schema.ts';
 import { addMinutes, sendWindowOf, stopEnrollments } from '../enrollments/service.ts';
+import type { MessageLinks } from '../compliance/unsubscribe-token.ts';
 import { composeMessage } from './compose.ts';
 import { addressFor, unreachableReason } from './consent.ts';
 import { nextSendTime } from './send-window.ts';
@@ -23,7 +24,12 @@ export type PlanResult = Record<'queued' | 'skipped' | 'completed' | 'stopped', 
  * without claiming the same enrolment. The unique (enrolment, step) index makes planning
  * idempotent even if an enrolment's position is ever replayed.
  */
-export async function planDueSteps(db: Database, now: Date, batchSize = 100): Promise<PlanResult> {
+export async function planDueSteps(
+  db: Database,
+  now: Date,
+  links: MessageLinks,
+  batchSize = 100,
+): Promise<PlanResult> {
   return db.transaction(async (tx) => {
     const result: PlanResult = { queued: 0, skipped: 0, completed: 0, stopped: 0 };
     const due = await tx
@@ -62,7 +68,7 @@ export async function planDueSteps(db: Database, now: Date, batchSize = 100): Pr
             stepId: step.id,
             channel: step.channel,
             toAddress: reason ? null : addressFor(lead, step.channel),
-            ...composeMessage(step, lead),
+            ...composeMessage(step, lead, links),
             status: reason ? 'skipped' : 'queued',
             error: reason ?? null,
             nextAttemptAt: reason ? null : now,

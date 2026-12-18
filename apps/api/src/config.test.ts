@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from './config.ts';
 
-const valid = { DATABASE_URL: 'postgres://user:pass@localhost:5432/app' };
+const valid = {
+  DATABASE_URL: 'postgres://user:pass@localhost:5432/app',
+  UNSUBSCRIBE_SECRET: 'x'.repeat(32),
+};
 
 describe('loadConfig', () => {
   it('applies defaults for optional settings', () => {
@@ -13,6 +16,7 @@ describe('loadConfig', () => {
       PUBLIC_BASE_URL: 'http://localhost:3000',
       DEFAULT_TIMEZONE: 'Asia/Manila',
       DEFAULT_PHONE_COUNTRY: 'PH',
+      UNSUBSCRIBE_SECRET: valid.UNSUBSCRIBE_SECRET,
       SMTP_URL: 'smtp://localhost:1025',
       EMAIL_FROM: 'Followtide <outreach@example.com>',
       SMS_PROVIDER: 'log',
@@ -36,7 +40,8 @@ describe('loadConfig', () => {
     }
     expect(error).toBeInstanceOf(ConfigError);
     const problems = (error as ConfigError).problems;
-    expect(problems).toHaveLength(3);
+    expect(problems).toHaveLength(4);
+    expect(problems.join('\n')).toMatch(/UNSUBSCRIBE_SECRET:/);
     expect(problems.join('\n')).toMatch(/DATABASE_URL: must be a postgres:\/\/ URL/);
     expect(problems.join('\n')).toMatch(/PORT:/);
     expect(problems.join('\n')).toMatch(/LOG_LEVEL:/);
@@ -78,7 +83,10 @@ describe('loadConfig', () => {
     ).toBe('https://outreach.example.com');
   });
 
-  it('rejects a missing database URL', () => {
+  it('rejects a missing database URL or a short unsubscribe secret', () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ ...valid, UNSUBSCRIBE_SECRET: 'short' })).toThrow(
+      /UNSUBSCRIBE_SECRET: must be at least 32 characters/,
+    );
   });
 });
