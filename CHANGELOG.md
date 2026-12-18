@@ -46,6 +46,9 @@ All notable changes to this project are documented here. The format follows
 - One-command stack: `docker compose up --build` (or `make up`) runs PostgreSQL, Mailpit, the API,
   the worker and the web app behind nginx, as non-root users, with synthetic demo data that is
   added only to an empty database.
+- End-to-end tests in Chromium covering CSV import, sequence creation, enrolment, delivery to
+  Mailpit and unsubscribing, plus axe accessibility checks on every page at phone and desktop
+  widths and keyboard-only checks. They run in CI as a required `e2e` check.
 
 ### Fixed
 
