@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
+First release.
+
 ### Added
 
 - Contribution workflow: issue and pull request templates, contributing guide, Dependabot and
@@ -51,6 +55,8 @@ All notable changes to this project are documented here. The format follows
   widths and keyboard-only checks. They run in CI as a required `e2e` check.
 - A static demo on GitHub Pages that runs the web app against a simulated API in the browser, with
   the same synthetic data as the local stack.
+- README with screenshots, an architecture overview, quick start and a map from skills to code, and
+  a decision record explaining why 1.0 has no built-in authentication.
 
 ### Fixed
 
@@ -62,3 +68,6 @@ All notable changes to this project are documented here. The format follows
   real API does.
 - `@followtide/shared` now declares its `zod` dependency instead of relying on hoisting.
 - Creating a lead reports a missing email or phone together with other problems, not after them.
+
+[Unreleased]: https://github.com/clintgalendez/followtide/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/clintgalendez/followtide/releases/tag/v1.0.0

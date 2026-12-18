@@ -7,7 +7,7 @@
 
 Followtide is an outreach and automation platform. A small team keeps a list of leads, contacts
 them by email and SMS, follows up on a schedule until they reply, and books calls with interested
-leads. The brief names four capabilities: lead management, bulk email and SMS through providers
+leads. The first release covers four capabilities: lead management, bulk email and SMS through providers
 such as Twilio, simple automation (follow-ups and scheduling), and integration with Zoom and email
 services.
 
@@ -34,7 +34,7 @@ Version 1.0 delivers one complete path, with depth where outreach systems usuall
 Explicitly out of scope for 1.0:
 
 - User accounts, roles and multi-tenancy. The service is single-tenant and meant to run on a
-  private network; see the authentication ADR for the reasoning.
+  private network; see [ADR 13](0013-no-built-in-authentication-in-1-0.md) for the reasoning.
 - Detecting email replies automatically. This needs an inbound mail provider; operators mark
   replies by changing the lead status, which stops the sequence.
 - Open and click tracking. Tracking pixels are unreliable since mail privacy protections and hurt
