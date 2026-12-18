@@ -13,7 +13,7 @@ COPY apps/web apps/web
 RUN npm run build --workspace @followtide/web
 
 # Runs as the unprivileged nginx user and listens on 8080.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080
