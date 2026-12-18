@@ -105,6 +105,6 @@ describe('Leads list', () => {
     const { user } = renderApp('/leads', storeWith(1), [failOnce]);
     expect(await screen.findByRole('alert')).toHaveTextContent('Internal server error');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Showing 1–1 of 1 leads')).toBeInTheDocument();
+    expect(await screen.findByText('Showing 1 lead')).toBeInTheDocument();
   });
 });
