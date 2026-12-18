@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { pino } from 'pino';
-import { loadConfig } from '../config.ts';
+import { loadConfigOrExit } from '../config.ts';
 import { createDatabase } from './client.ts';
 
 const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
@@ -16,7 +16,7 @@ export async function runMigrations(connectionString: string): Promise<void> {
 }
 
 if (import.meta.main) {
-  const config = loadConfig();
+  const config = loadConfigOrExit();
   const log = pino({ level: config.LOG_LEVEL });
   try {
     await runMigrations(config.DATABASE_URL);
