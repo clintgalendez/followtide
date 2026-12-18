@@ -6,12 +6,19 @@ import { ZodError } from 'zod';
 export class AppError extends Error {
   readonly statusCode: number;
   readonly code: string;
+  readonly issues: ApiErrorBody['error']['issues'];
 
-  constructor(statusCode: number, code: string, message: string) {
+  constructor(
+    statusCode: number,
+    code: string,
+    message: string,
+    issues?: ApiErrorBody['error']['issues'],
+  ) {
     super(message);
     this.name = 'AppError';
     this.statusCode = statusCode;
     this.code = code;
+    this.issues = issues;
   }
 }
 
@@ -37,7 +44,7 @@ export function errorHandler(
   }
 
   if (error instanceof AppError) {
-    return reply.code(error.statusCode).send(body(error.code, error.message));
+    return reply.code(error.statusCode).send(body(error.code, error.message, error.issues));
   }
 
   // Errors raised by Fastify itself, such as malformed JSON or an oversized body.
